@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0b0908">
 <link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone.png">
-<link rel="stylesheet" href="painel.css?v=10">
+<link rel="stylesheet" href="painel.css?v=11">
 </head>
 <body>
 <div class="painel">
@@ -51,8 +51,13 @@
     <div id="b-parados" class="cartao" style="margin-top:28px" hidden><h3>Começaram e não finalizaram</h3><p class="dica" style="margin-top:6px">Ainda não têm vaga. Se alguém daqui já pagou, peça para entrar de novo no link e tocar em finalizar.</p><div id="l-parados"></div></div>
   </section>
   <section data-tela="convidados" hidden class="grade">
+    <div class="cartao" id="b-convite"><h3 style="margin-bottom:8px">Enviar convite pelo WhatsApp</h3>
+      <p class="dica">O app abre a conversa de cada pessoa com a mensagem pronta. Você só toca em enviar no WhatsApp.</p>
+      <p id="c-falta"></p>
+      <button class="btn" type="button" id="c-comecar">ENVIAR CONVITES</button>
+      <details style="margin-top:10px"><summary>Mudar a mensagem</summary><form id="f-msg"><textarea id="c-texto" aria-label="Mensagem do convite" maxlength="1500"></textarea><p class="dica" style="margin:8px 0">{numero} vira o número da pessoa e {link} vira o link da página.</p><button class="btn claro">SALVAR MENSAGEM</button></form></details></div>
     <div class="cartao"><h3 style="margin-bottom:8px">Adicionar à lista</h3>
-      <p class="dica">Só quem está nesta lista consegue entrar. Antes de salvar, você confere e corrige cada nome e número.</p>
+      <p class="dica">O número do WhatsApp é o que libera a entrada. O nome é só para você se organizar. Antes de salvar, você confere e corrige cada nome e número.</p>
       <div class="pilha"><button class="btn" type="button" id="g-agenda" hidden>ESCOLHER DA AGENDA DO CELULAR</button>
       <label class="btn claro" for="g-arquivo">ENVIAR ARQUIVO (LISTA, CONTATOS OU CONVERSA DO GRUPO)</label><input type="file" id="g-arquivo" accept=".xlsx,.csv,.txt,.vcf" hidden>
       <label for="g-texto" class="dica">Ou copie a lista do WhatsApp e cole aqui:</label>
@@ -84,5 +89,5 @@
 </div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="config.js?v=10"></script><script src="comum.js?v=10"></script><script src="lista.js?v=10"></script><script src="excel.js?v=10"></script><script src="painel.js?v=10"></script>
+<script src="config.js?v=11"></script><script src="comum.js?v=11"></script><script src="lista.js?v=11"></script><script src="excel.js?v=11"></script><script src="painel.js?v=11"></script>
 </body></html>

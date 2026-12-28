@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone.png">
 <link rel="preload" href="m700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=8">
+<link rel="stylesheet" href="estilo.css?v=11">
 </head>
 <body>
 <div class="pagina">
@@ -30,10 +30,8 @@
 <!-- entrada -->
 <section id="porta">
   <h1>Entre para se inscrever</h1>
-  <p class="apoio">Use seu nome e o telefone que a liderança do DEEP tem.</p>
+  <p class="apoio">Digite o número do seu WhatsApp, o mesmo em que você recebeu o convite.</p>
   <form id="form-porta" novalidate>
-    <label for="nome">Nome e sobrenome</label>
-    <input type="text" id="nome" autocomplete="name" maxlength="80" enterkeyhint="next">
     <label for="telefone">WhatsApp com DDD</label>
     <input type="tel" id="telefone" autocomplete="tel-national" inputmode="numeric" placeholder="(27) 99999-9999" enterkeyhint="go">
     <p class="erro" id="porta-erro" role="alert" hidden></p>
@@ -56,6 +54,13 @@
     <div data-info></div>
   </section>
 
+  <!-- nome -->
+  <section data-tela="nome">
+    <h1>Qual é o seu nome?</h1><p class="apoio">Escreva nome e sobrenome.</p>
+    <input type="text" id="nome" aria-label="Nome e sobrenome" autocomplete="name" maxlength="80" enterkeyhint="next">
+    <p class="erro" id="nome-erro" role="alert" hidden></p>
+  </section>
+
   <!-- carne -->
   <section data-tela="carne">
     <h1>Qual carne você vai levar?</h1><p class="apoio">Você leva 500 g. Toque para escolher.</p>
@@ -74,6 +79,7 @@
   <section data-tela="confirma">
     <h1>Confira e confirme</h1>
     <ul class="lista">
+      <li><div><small>Meu nome</small><strong id="r-nome"></strong></div><button type="button" class="link" data-ir="nome">Trocar</button></li>
       <li><div><small>Vou levar 500 g de</small><strong id="r-carne"></strong></div><button type="button" class="link" data-ir="carne">Trocar</button></li>
       <li><div><small>Vou levar 1 refrigerante</small><strong id="r-refri"></strong></div><button type="button" class="link" data-ir="refri">Trocar</button></li>
       <li><div><small>Vou pagar a contribuição obrigatória</small><strong>R$ 7,00 no Pix</strong><small>ou R$ 7,23 no cartão, com a taxa</small></div></li>
@@ -139,5 +145,5 @@
   <a class="btn claro" data-contato target="_blank" rel="noopener" hidden>Falar com a liderança</a>
 </template>
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="config.js?v=8"></script><script src="comum.js?v=8"></script><script src="app.js?v=8"></script>
+<script src="config.js?v=11"></script><script src="comum.js?v=11"></script><script src="app.js?v=11"></script>
 </body></html>
