@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Painel · Virada com o DEEP 2027</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b0908">
+<link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone.png">
+<link rel="stylesheet" href="estilo.css?v=1">
+</head>
+<body>
+<div class="painel">
+<header class="topo"><h1>Virada com o <em>DEEP</em> 2027</h1><button class="mini" id="sair" type="button" hidden>Sair</button></header>
+
+<section id="t-login" hidden><form class="cartao" id="f-login" style="max-width:440px;margin:6vh auto">
+  <h2 style="margin-bottom:16px">Área da liderança</h2>
+  <div class="campo"><label for="usuario">Usuário</label><input type="text" id="usuario" name="usuario" autocomplete="username" autocapitalize="none" required></div>
+  <div class="campo"><label for="senha">Senha</label><input type="password" id="senha" name="senha" autocomplete="current-password" required></div>
+  <p class="aviso erro" data-geral role="alert" hidden></p><button class="btn">ENTRAR</button>
+  <p class="dica" style="margin-top:16px">Esqueceu a senha? Peça a outro administrador um novo link de acesso.</p>
+</form></section>
+
+<section id="t-ativar" hidden><form class="cartao" id="f-ativar" style="max-width:440px;margin:6vh auto">
+  <h2 style="margin-bottom:12px">Crie sua senha</h2>
+  <p id="a-quem"></p>
+  <input type="text" name="usuario" id="a-usuario" autocomplete="username" readonly hidden>
+  <div class="campo"><label for="a1">Nova senha (mínimo 8 caracteres)</label><input type="password" id="a1" autocomplete="new-password" minlength="8" required></div>
+  <div class="campo"><label for="a2">Repita a senha</label><input type="password" id="a2" autocomplete="new-password" required></div>
+  <p class="aviso erro" data-geral role="alert" hidden></p><button class="btn">SALVAR E ENTRAR</button>
+</form></section>
+
+<main id="t-painel" hidden>
+  <nav class="abas" role="tablist" aria-label="Seções do painel">
+    <button role="tab" data-aba="resumo">Resumo</button><button role="tab" data-aba="inscritos">Inscritos</button><button role="tab" data-aba="espera">Lista de espera</button><button role="tab" data-aba="canceladas">Canceladas</button><button role="tab" data-aba="ajustes">Ajustes</button>
+  </nav>
+  <div id="alertas" class="pilha" style="margin-bottom:16px" aria-live="polite"></div>
+
+  <section data-tela="resumo">
+    <div class="numeros" id="numeros"></div>
+    <button class="btn" type="button" id="excel">EXPORTAR EXCEL PROFISSIONAL</button>
+    <button class="btn claro" type="button" id="excel-enviar" style="margin-top:10px" hidden>COMPARTILHAR O ARQUIVO</button>
+    <div class="grade dois" style="margin-top:20px"><div class="cartao"><h3>Carnes</h3><ul class="contagem" id="c-carnes"></ul></div><div class="cartao"><h3>Refrigerantes</h3><ul class="contagem" id="c-refris"></ul></div></div>
+    <p class="vivo" id="vivo" style="margin-top:16px"></p>
+  </section>
+
+  <section data-tela="inscritos" hidden>
+    <label for="busca" class="dica">Pesquisar por nome ou telefone</label><input type="search" id="busca" autocomplete="off" style="margin:6px 0 14px">
+    <div id="l-inscritos"></div>
+  </section>
+  <section data-tela="espera" hidden><p class="dica">Toque em "Chamar" para abrir o WhatsApp com a mensagem pronta e reservar a vaga. Só quem foi chamado consegue se inscrever enquanto houver gente na lista. Quem desistir, remova: com a lista vazia, as vagas reabrem para todos.</p><div id="l-espera"></div></section>
+  <section data-tela="canceladas" hidden><div id="l-canceladas"></div></section>
+
+  <section data-tela="ajustes" hidden class="grade">
+    <form class="cartao" id="f-config">
+      <h3 style="margin-bottom:16px">Inscrições</h3>
+      <div class="campo"><label for="link_pagamento">Link de pagamento do InfinitePay (R$ 7,00)</label><input type="url" id="link_pagamento" name="link_pagamento" placeholder="https://"><span class="dica">Sem este link, as inscrições ficam fechadas.</span></div>
+      <div class="campo"><label for="limite_frango">Limite de frango (pessoas)</label><input type="number" id="limite_frango" name="limite_frango" min="0" max="60" inputmode="numeric" placeholder="Sem limite"></div>
+      <div class="campo"><label for="limite_linguica">Limite de linguiça (pessoas)</label><input type="number" id="limite_linguica" name="limite_linguica" min="0" max="60" inputmode="numeric" placeholder="Sem limite"><span class="dica">Cada pessoa leva 500 g. Deixe vazio para não limitar. Carne bovina não tem limite.</span></div>
+      <div class="campo"><label for="whatsapp_contato">WhatsApp da liderança para dúvidas</label><input type="tel" id="whatsapp_contato" name="whatsapp_contato" inputmode="numeric" placeholder="(27) 99999-9999"><span class="dica">Vazio: o botão de contato não aparece na página.</span></div>
+      <p class="aviso erro" data-geral role="alert" hidden></p><button class="btn">SALVAR AJUSTES</button>
+    </form>
+    <div class="cartao"><h3>Quem acessa o painel</h3><div id="l-admins"></div>
+      <form id="f-admin" style="margin-top:20px"><div class="campo"><label for="n-nome">Novo administrador</label><input type="text" id="n-nome" name="nome" placeholder="Nome" required></div><div class="campo"><label for="n-usuario">Usuário para entrar</label><input type="text" id="n-usuario" name="usuario" autocapitalize="none" placeholder="ex.: day" required></div><button class="btn claro">CRIAR ACESSO</button></form></div>
+    <div class="cartao"><h3>Últimas ações</h3><ul class="contagem" id="l-registro"></ul></div>
+  </section>
+</main>
+</div>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="config.js?v=1"></script><script src="comum.js?v=1"></script><script src="excel.js?v=1"></script><script src="painel.js?v=1"></script>
+</body></html>

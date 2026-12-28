@@ -1,0 +1,152 @@
+'use strict';
+let sessao = guarda.ler('sessao'), D = null, aba = 'resumo', codigo = null, assinatura = '', esgotadas = null, arquivo = null;
+const PUBLICO = new URL('./', location.href).href;
+function toast(t) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 5000); }
+function geral(f, m) { const g = $('[data-geral]', f); g.textContent = m || ''; g.hidden = !m; }
+function tela(t) { for (const x of ['login', 'ativar', 'painel']) $('#t-' + x).hidden = x !== t; $('#sair').hidden = t !== 'painel'; }
+mascaraTel($('#whatsapp_contato'));
+
+/* ---------- acesso ---------- */
+function entrou(r) { sessao = r.sessao; guarda.gravar('sessao', sessao); assinatura = ''; esgotadas = null; history.replaceState(null, '', location.pathname); carregar(); }
+$('#f-login').addEventListener('submit', e => { e.preventDefault(); const f = e.currentTarget; geral(f);
+  ocupado($('button', f), async () => { const r = await rpc('virada_admin_entrar', { p_usuario: f.usuario.value, p_senha: f.senha.value }); if (!r.ok) return geral(f, r.msg); f.reset(); entrou(r); }); });
+$('#f-ativar').addEventListener('submit', e => { e.preventDefault(); const f = e.currentTarget; geral(f);
+  if ($('#a1').value.length < 8) return geral(f, 'A senha precisa ter pelo menos 8 caracteres.');
+  if ($('#a1').value !== $('#a2').value) return geral(f, 'As senhas não são iguais.');
+  ocupado($('button', f), async () => { const r = await rpc('virada_admin_ativar', { p_codigo: codigo, p_senha: $('#a1').value }); if (!r.ok) return geral(f, r.msg); f.reset(); entrou(r); }); });
+$('#sair').onclick = async () => { await rpc('virada_admin_sair', { p_sessao: sessao }); fora(); };
+function fora(m) { sessao = null; D = null; guarda.gravar('sessao', null); for (const id of ['l-inscritos', 'l-espera', 'l-canceladas', 'l-admins', 'l-registro']) $('#' + id).innerHTML = ''; if ($('#dlg').open) $('#dlg').close(); tela('login'); geral($('#f-login'), m); }
+async function acao(fn, corpo, ok) {
+  const r = await rpc(fn, { p_sessao: sessao, ...corpo });
+  if (r.erro === 'sessao') { fora(r.msg); return r; }
+  if (r.ok) { if (ok) toast(ok); await carregar(); } return r;
+}
+
+/* ---------- dados ao vivo ---------- */
+async function carregar() {
+  if (!sessao) return;
+  const s = sessao, r = await rpc('virada_admin_painel', { p_sessao: s });
+  if (s !== sessao) return;
+  if (r.erro === 'sessao') return fora(r.msg);
+  if (!r.ok) { tela('painel'); $('#vivo').textContent = 'Sem conexão. Tentando de novo…'; return; }
+  D = r; tela('painel'); $('#vivo').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR') + '. A tela se atualiza sozinha.';
+  const a = JSON.stringify(r); if (a !== assinatura) { assinatura = a; desenhar(); }
+}
+const contar = (l, k) => l.reduce((o, i) => (o[i[k]] = (o[i[k]] || 0) + 1, o), {});
+function dados() {
+  const ativas = D.inscricoes.filter(i => i.situacao === 'ativa'), canc = D.inscricoes.filter(i => i.situacao === 'cancelada').sort((a, b) => b.cancelada_em.localeCompare(a.cancelada_em));
+  const c = contar(ativas, 'carne'), rf = contar(ativas, 'refrigerante');
+  const refris = [...REFRIS.map(n => [n, rf[n] || 0]), ...Object.entries(rf).filter(([n]) => !REFRIS.includes(n)).sort((a, b) => b[1] - a[1])];
+  return { ativas, canc, espera: D.espera, cap: D.config.capacidade, vagas: Math.max(0, D.config.capacidade - ativas.length), refris,
+    carnes: [['bovina', c.bovina || 0, null], ['frango', c.frango || 0, D.config.limite_frango], ['linguica', c.linguica || 0, D.config.limite_linguica]] };
+}
+const li = (a, b) => `<li><span>${a}</span><b>${b}</b></li>`, vazio = t => `<p class="dica" style="padding:20px 0">${t}</p>`;
+function desenhar() {
+  const d = dados(), g = D.config;
+  $('#numeros').innerHTML = `<div class="forte"><b>${d.ativas.length}</b><span>inscritos de ${d.cap}</span></div><div><b>${d.vagas}</b><span>${d.vagas === 1 ? 'vaga disponível' : 'vagas disponíveis'}</span></div><div><b>${d.espera.length}</b><span>na lista de espera</span></div><div><b>${d.canc.length}</b><span>canceladas</span></div>`;
+  $('#c-carnes').innerHTML = d.carnes.map(([k, n, l]) => li(CARNES[k] + ` <span class="dica">${(n / 2).toLocaleString('pt-BR')} kg</span>`, l == null ? n : `${n} de ${l}`)).join('');
+  $('#c-refris').innerHTML = d.refris.map(([n, q]) => li(esc(n), q)).join('');
+  const esg = d.carnes.filter(([, n, l]) => l != null && n >= l).map(([k]) => k), av = [];
+  if (!g.link_pagamento) av.push(['As inscrições estão fechadas: falta colocar o link do InfinitePay em Ajustes.', 1]);
+  for (const k of esg) av.push([`${CARNES[k]} atingiu o limite. Novas escolhas estão bloqueadas.`]);
+  if (d.vagas === 0) av.push(['As 60 vagas foram preenchidas. Novas inscrições estão bloqueadas.']);
+  if (d.vagas > 0 && d.espera.length) av.push([`${d.vagas === 1 ? 'Há 1 vaga liberada' : `Há ${d.vagas} vagas liberadas`} e ${d.espera.length === 1 ? '1 pessoa' : d.espera.length + ' pessoas'} na lista de espera. Chame pela aba Lista de espera.`]);
+  if (g.link_pagamento && g.limite_frango == null && g.limite_linguica == null) av.push(['Frango e linguiça estão sem limite. Se quiser limitar, defina em Ajustes.']);
+  $('#alertas').innerHTML = av.map(([t, e]) => `<p class="aviso ${e ? 'erro' : ''}" style="margin:0">${t}</p>`).join('');
+  if (esgotadas) { const n = esg.filter(k => !esgotadas.includes(k)); if (n.length) { toast(`${n.map(k => CARNES[k]).join(' e ')}: limite atingido!`); navigator.vibrate?.(200); } }
+  esgotadas = esg;
+
+  listar();
+  $('#l-espera').innerHTML = d.espera.map((e, n) => `<div class="pessoa"><div><div class="nome">${n + 1}. ${esc(e.nome)}</div><div class="dica">${telFmt(e.telefone)} · entrou em ${quando(e.criada_em)}${e.situacao === 'chamado' ? `<br><strong style="color:var(--laranja)">Chamado em ${quando(e.chamado_em)}</strong>` : ''}</div></div>
+    <div class="acoes"><a class="mini lj" data-chamar="${e.id}" target="_blank" rel="noopener" href="https://wa.me/55${e.telefone}?text=${encodeURIComponent(`A paz do Senhor, ${e.nome.split(' ')[0]}! Abriu uma vaga no Virada com o DEEP 2027 e estamos chamando você da lista de espera.\n\nPara garantir, conclua sua inscrição usando este mesmo número de telefone:\n${PUBLICO}`)}">${e.situacao === 'chamado' ? 'Chamar de novo' : 'Chamar'}</a>${e.situacao === 'chamado' ? `<button class="mini" data-esp="aguardando" data-id="${e.id}">Desfazer</button>` : ''}<button class="mini" data-esp="removido" data-id="${e.id}">Remover</button></div></div>`).join('') || vazio('Ninguém na lista de espera.');
+  $('#l-canceladas').innerHTML = d.canc.map(i => `<div class="pessoa"><div><div class="nome">${esc(i.nome)}</div><div class="dica">${telFmt(i.telefone)} · ${CARNES[i.carne]} · ${esc(i.refrigerante)}<br>Cancelada em ${quando(i.cancelada_em)} por ${esc(i.cancelada_por)}</div></div></div>`).join('') || vazio('Nenhuma inscrição cancelada.');
+  $('#l-admins').innerHTML = D.admins.filter(a => a.ativo).map(a => `<div class="pessoa"><div><div class="nome">${esc(a.nome)}${a.id === D.eu.id ? ' (você)' : ''}</div><div class="dica">Usuário: ${esc(a.usuario)}${a.tem_senha ? '' : ' · ainda não criou a senha'}</div></div><div class="acoes"><button class="mini" data-adm="link" data-id="${a.id}">Link para criar senha</button>${a.id === D.eu.id ? '' : `<button class="mini" data-adm="remover" data-id="${a.id}">Remover</button>`}</div></div>`).join('');
+  $('#l-registro').innerHTML = D.registro.map(r => li(`${esc(r.acao)}${r.detalhes.nome ? ': ' + esc(r.detalhes.nome) : ''}<br><span class="dica">${esc(r.quem)}</span>`, `<span class="dica">${quando(r.em)}</span>`)).join('') || li('Nenhuma ação ainda.', '');
+  const f = $('#f-config'); if (!f.dataset.sujo) for (const k of ['link_pagamento', 'limite_frango', 'limite_linguica']) f[k].value = g[k] ?? '', f.whatsapp_contato.value = telFmt(g.whatsapp_contato);
+}
+const plano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function listar() {
+  const q = $('#busca').value.trim(), dig = q.replace(/\D/g, ''), l = dados().ativas.filter(i => !q || plano(i.nome).includes(plano(q)) || (dig.length > 1 && i.telefone.includes(dig)));
+  $('#l-inscritos').innerHTML = l.map(i => `<div class="pessoa"><div><div class="nome">${esc(i.nome)}</div><div class="dica">${telFmt(i.telefone)}<br>${CARNES[i.carne]} · ${esc(i.refrigerante)} · ${quando(i.criada_em)}</div></div>
+   <div class="acoes"><a class="mini" target="_blank" rel="noopener" href="https://wa.me/55${i.telefone}">WhatsApp</a><button class="mini" data-editar="${i.id}">Editar</button><button class="mini" data-cancelar="${i.id}">Cancelar</button></div></div>`).join('') || vazio(q ? 'Ninguém encontrado com essa busca.' : 'Ainda não há inscritos.');
+}
+$('#busca').addEventListener('input', listar);
+
+/* ---------- navegação ---------- */
+function abrir(a) { aba = a; $$('[data-aba]').forEach(b => b.setAttribute('aria-selected', b.dataset.aba === a)); $$('[data-tela]').forEach(s => s.hidden = s.dataset.tela !== a); }
+$('.abas').addEventListener('click', e => { const b = e.target.closest('[data-aba]'); if (b) { abrir(b.dataset.aba); scrollTo(0, 0); } });
+abrir('resumo');
+
+/* ---------- janelas ---------- */
+const dlg = $('#dlg');
+dlg.addEventListener('click', e => { if (e.target.closest('[data-fechar]')) dlg.close(); });
+function confirmar(titulo, texto, botao, fn) {
+  dlg.innerHTML = `<h2>${titulo}</h2><p style="margin:12px 0 18px">${texto}</p><p class="aviso erro" data-geral role="alert" hidden></p><div class="pilha"><button class="btn" data-sim>${botao}</button><button class="btn discreto" data-fechar>Voltar</button></div>`;
+  $('[data-sim]', dlg).onclick = e => ocupado(e.currentTarget, async () => { const r = await fn(); if (r.ok) dlg.close(); else if (dlg.open) geral(dlg, r.msg); });
+  dlg.showModal();
+}
+$('#l-inscritos').addEventListener('click', e => {
+  const c = e.target.dataset.cancelar, ed = e.target.dataset.editar, i = D.inscricoes.find(x => x.id == (c || ed)); if (!i || !(c || ed)) return;
+  if (c) return confirmar('Cancelar inscrição?', `A vaga de <strong>${esc(i.nome)}</strong> será liberada. O cancelamento fica registrado.`, 'CANCELAR INSCRIÇÃO', () => acao('virada_admin_cancelar', { p_id: i.id }, 'Inscrição cancelada e vaga liberada.'));
+  const cust = !REFRIS.includes(i.refrigerante);
+  dlg.innerHTML = `<h2 style="margin-bottom:16px">Editar inscrição</h2><form><div class="campo"><label for="x1">Nome completo</label><input type="text" id="x1" name="nome" maxlength="80" value="${esc(i.nome)}"></div><div class="campo"><label for="x2">Telefone</label><input type="tel" id="x2" name="telefone" value="${telFmt(i.telefone)}"></div>
+   <div class="campo"><label for="x3">Carne</label><select id="x3" name="carne">${Object.entries(CARNES).map(([k, n]) => `<option value="${k}" ${k === i.carne ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+   <div class="campo"><label for="x4">Refrigerante</label><select id="x4" name="refrigerante">${[...REFRIS, 'Outro'].map(r => `<option ${r === (cust ? 'Outro' : i.refrigerante) ? 'selected' : ''}>${r}</option>`).join('')}</select></div>
+   <div class="campo" id="x-outro" ${cust ? '' : 'hidden'}><label for="x5">Qual refrigerante?</label><input type="text" id="x5" name="refrigerante_outro" maxlength="40" value="${cust ? esc(i.refrigerante) : ''}"></div>
+   <p class="dica">Código de cancelamento: <strong>${esc(i.codigo)}</strong></p><p class="aviso erro" data-geral role="alert" hidden></p><div class="pilha"><button class="btn">SALVAR</button><button type="button" class="btn discreto" data-fechar>Voltar</button></div></form>`;
+  const f = $('form', dlg); mascaraTel(f.telefone); f.refrigerante.onchange = () => $('#x-outro').hidden = f.refrigerante.value !== 'Outro';
+  f.onsubmit = ev => { ev.preventDefault(); geral(f); ocupado($('.btn', f), async () => { const r = await acao('virada_admin_editar', { p_id: i.id, p: Object.fromEntries(new FormData(f)) }, 'Dados atualizados.'); if (r.ok) dlg.close(); else if (dlg.open) geral(f, r.msg); }); };
+  dlg.showModal();
+});
+$('#l-espera').addEventListener('click', e => {
+  const t = e.target; if (t.dataset.chamar) { acao('virada_admin_espera', { p_id: +t.dataset.chamar, p_acao: 'chamado' }, 'Marcado como chamado.'); return; }
+  if (!t.dataset.esp) return; const p = D.espera.find(x => x.id == t.dataset.id), go = () => acao('virada_admin_espera', { p_id: p.id, p_acao: t.dataset.esp }, 'Lista atualizada.');
+  t.dataset.esp === 'removido' ? confirmar('Remover da lista?', `<strong>${esc(p.nome)}</strong> sai da lista de espera.`, 'REMOVER', go) : go();
+});
+
+/* ---------- ajustes ---------- */
+const fc = $('#f-config');
+fc.addEventListener('input', () => fc.dataset.sujo = 1);
+fc.addEventListener('submit', e => { e.preventDefault(); geral(fc);
+  const p = Object.fromEntries(new FormData(fc)); let h = ''; try { h = p.link_pagamento ? new URL(p.link_pagamento.trim()).hostname : ''; } catch { return geral(fc, 'O link de pagamento não é válido. Copie de novo do InfinitePay.'); }
+  const go = async () => { const r = await acao('virada_admin_config', { p }, 'Ajustes salvos.'); if (r.ok) { delete fc.dataset.sujo; desenhar(); } else geral(fc, r.msg); return r; };
+  if (h && !/(^|\.)infinitepay\.io$/.test(h)) return confirmar('Confira o link', `O link aponta para <strong>${esc(h)}</strong>, que não parece ser do InfinitePay. Deseja usar mesmo assim?`, 'USAR ESTE LINK', go);
+  ocupado($('button', fc), go);
+});
+function mostrarLink(nome, cod) {
+  const u = location.origin + location.pathname + '#acesso=' + cod;
+  dlg.innerHTML = `<h2>Link de acesso</h2><p style="margin:12px 0">Envie este link somente para <strong>${esc(nome)}</strong>. Ele serve uma única vez, para criar a senha, e vence em 7 dias.</p><p class="aviso" style="overflow-wrap:anywhere;font-size:.88rem">${esc(u)}</p><div class="pilha"><button class="btn" data-copiar>COPIAR LINK</button><button class="btn discreto" data-fechar>Fechar</button></div>`;
+  $('[data-copiar]', dlg).onclick = async () => { try { await navigator.clipboard.writeText(u); toast('Link copiado.'); } catch { toast('Selecione e copie o link na tela.'); } };
+  if (!dlg.open) dlg.showModal();
+}
+$('#f-admin').addEventListener('submit', e => { e.preventDefault(); const f = e.currentTarget; ocupado($('button', f), async () => { const nome = f.nome.value, r = await acao('virada_admin_acesso', { p_acao: 'novo', p_nome: nome, p_usuario: f.usuario.value }); if (!r.ok) return toast(r.msg); f.reset(); mostrarLink(nome, r.codigo); }); });
+$('#l-admins').addEventListener('click', e => { const t = e.target, a = D?.admins.find(x => x.id == t.dataset.id); if (!t.dataset.adm) return;
+  if (t.dataset.adm === 'link') return ocupado(t, async () => { const r = await acao('virada_admin_acesso', { p_acao: 'link', p_id: a.id }); r.ok ? mostrarLink(a.nome, r.codigo) : toast(r.msg); });
+  confirmar('Remover acesso?', `<strong>${esc(a.nome)}</strong> não poderá mais entrar no painel.`, 'REMOVER ACESSO', () => acao('virada_admin_acesso', { p_acao: 'remover', p_id: a.id }, 'Acesso removido.')); });
+
+/* ---------- excel ---------- */
+$('#excel').onclick = e => ocupado(e.currentTarget, async () => {
+  try {
+    await carregar(); if (!D) return; const b = await gerarExcel(dados());
+    const nome = `Virada DEEP 2027 - ${new Date().toLocaleDateString('pt-BR').replace(/\//g, '-')}.xlsx`;
+    arquivo = new File([b], nome, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(arquivo); a.download = nome; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    $('#excel-enviar').hidden = !navigator.canShare?.({ files: [arquivo] }); toast('Excel gerado. Veja nos downloads do aparelho.');
+  } catch (er) { console.error(er); toast('Não foi possível gerar o Excel. Tente de novo.'); }
+});
+$('#excel-enviar').onclick = () => navigator.share({ files: [arquivo] }).catch(() => { });
+
+/* ---------- início ---------- */
+async function inicio() {
+  codigo = (location.hash.match(/^#acesso=([0-9a-f]{40})$/) || [])[1];
+  if (codigo) {
+    const r = await rpc('virada_admin_ativar', { p_codigo: codigo, p_senha: null });
+    if (r.ok) { tela('ativar'); $('#a-usuario').value = r.usuario; $('#a-quem').innerHTML = `Olá, <strong>${esc(r.nome)}</strong>! Seu usuário para entrar é <strong>${esc(r.usuario)}</strong>. Agora escolha uma senha.`; return; }
+    if (!sessao) { tela('login'); return geral($('#f-login'), r.msg); }
+  }
+  sessao ? carregar() : tela('login');
+}
+inicio();
+window.addEventListener('hashchange', inicio);
+setInterval(() => { if (sessao && !document.hidden) carregar(); }, 5000);
+document.addEventListener('visibilitychange', () => { if (sessao && !document.hidden) carregar(); });

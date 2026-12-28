@@ -1,0 +1,12 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//DEEP//Virada 2027//PT
+BEGIN:VEVENT
+UID:virada-deep-2027@deep
+DTSTAMP:20261228T180000Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270102
+SUMMARY:Virada com o DEEP 2027
+DESCRIPTION:Após o culto na Fonte de Vida\, seguimos em comboio até o local.\nLevar: 500 g da carne escolhida e 1 refrigerante.\nContribuição: R$ 7\,00.
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VIRADA COM O DEEP 2027</title>
+<meta name="description" content="Celebre a chegada de 2027 com a família DEEP: churrasco, jogos e comunhão a noite toda. São 60 vagas. Faça sua inscrição!">
+<meta name="theme-color" content="#0b0908">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://eltongterci-cell.github.io/App-DEEP/virada/">
+<meta property="og:title" content="VIRADA COM O DEEP 2027">
+<meta property="og:description" content="Celebre a chegada de 2027 com a família DEEP: churrasco, jogos e comunhão a noite toda. São 60 vagas. Faça sua inscrição!">
+<meta property="og:image" content="https://eltongterci-cell.github.io/App-DEEP/virada/capa.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Arte oficial do evento Virada com o DEEP 2027">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone.png">
+<link rel="preload" href="m900i.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css?v=1">
+</head>
+<body>
+<div class="pagina">
+<header class="arte"><img src="arte.jpg" srcset="arte-720.jpg 720w, arte.jpg 1086w" sizes="(min-width:900px) 520px, 100vw" width="1086" height="1448" fetchpriority="high" alt="Virada com o DEEP 2027. 60 pessoas. Ingresso: 500 g de carne, refrigerante e R$ 7,00 do local e jogo de mesas. 31 de dezembro a 1º de janeiro."></header>
+<main class="conteudo">
+
+<section id="sucesso" class="cartao" hidden tabindex="-1" aria-live="polite">
+  <h2>Inscrição realizada com sucesso!</h2>
+  <dl class="resumo" id="s-dados"></dl>
+  <div style="margin:20px 0">
+    <p><strong>O que levar:</strong> <span id="s-levar"></span></p>
+    <p><strong>Contribuição obrigatória:</strong> R$ 7,00 por pessoa, para o aluguel do espaço e das mesas de jogos.</p>
+    <p><strong>Como vai ser:</strong> após o culto na Fonte de Vida, nos reunimos e seguimos em comboio até o local da confraternização, onde ficamos até o amanhecer.</p>
+  </div>
+  <div class="aviso" style="margin-bottom:20px">
+    <p style="margin:0">Código de cancelamento: <span class="codigo" id="s-codigo"></span></p>
+    <p class="dica">Guarde este código. Ele vai junto no resumo do WhatsApp e só é usado se você precisar cancelar.</p>
+  </div>
+  <div class="pilha">
+    <a class="btn" id="s-zap" target="_blank" rel="noopener">ENVIAR RESUMO PELO WHATSAPP</a>
+    <a class="btn claro" id="s-cal">ADICIONAR AO CALENDÁRIO</a>
+    <button class="btn discreto" id="s-outra" type="button">Fazer a inscrição de outra pessoa</button>
+  </div>
+</section>
+
+<section class="vagas" aria-live="polite">
+  <div class="pilula"><span class="num" id="v-num">–</span><span class="rot" id="v-rot">vagas<br>disponíveis</span></div>
+  <div class="barra"><i id="v-barra"></i></div>
+  <div class="dica"><span id="v-insc">Carregando vagas…</span><span>Total: 60</span></div>
+  <div class="pilha">
+    <a class="btn" href="#inscricao" id="v-cta">QUERO ME INSCREVER</a>
+    <button class="btn discreto" id="compartilhar" type="button">Compartilhar o convite</button>
+  </div>
+  <p class="aviso" id="ja-inscrito" style="margin-top:16px" hidden></p>
+</section>
+
+<section>
+  <h2>Como será a Virada com o DEEP?</h2>
+  <p><strong>Vamos celebrar a chegada de 2027 juntos!</strong></p>
+  <p>Após o culto que teremos na Fonte de Vida, nos reuniremos e seguiremos em comboio até o local da nossa confraternização.</p>
+  <p>Teremos um tempo de comunhão, alegria, churrasco, jogos e confraternização entre a família DEEP.</p>
+  <p>Vamos passar a virada juntos e permanecer no local durante toda a noite, até o amanhecer do dia 1º de janeiro de 2027.</p>
+  <p>Será um momento especial de comunhão, unidade e celebração da chegada de um novo ano!</p>
+</section>
+
+<section>
+  <h2 class="etiqueta"><span>O que cada um leva</span></h2>
+  <ul class="levar">
+    <li><b>500 g</b><span>de carne, na categoria que você escolher</span></li>
+    <li><b>1 refri</b><span>refrigerante para a mesa</span></li>
+    <li><b>R$ 7,00</b><span>contribuição obrigatória por pessoa, para o aluguel do espaço e das mesas de jogos</span></li>
+  </ul>
+  <p class="dica" style="margin-top:14px">31 de dezembro de 2026 a 1º de janeiro de 2027, durante toda a noite.</p>
+</section>
+
+<section>
+  <h2>Dúvidas ou mais informações?</h2>
+  <p>Em caso de dúvidas ou necessidade de mais informações sobre o evento, procure a liderança do DEEP: Eltinho e Day.</p>
+  <a class="btn claro" id="contato" target="_blank" rel="noopener" hidden>FALAR COM A LIDERANÇA</a>
+</section>
+
+<section id="inscricao">
+  <div class="cartao" id="bloco-breve" hidden>
+    <h2>Inscrições em breve</h2>
+    <p>A liderança está finalizando os últimos detalhes. Volte daqui a pouco para garantir sua vaga.</p>
+  </div>
+
+  <div class="cartao" id="bloco-erro" hidden>
+    <p>Não foi possível carregar as vagas. Verifique sua internet.</p>
+    <button class="btn claro" type="button" id="recarregar">TENTAR DE NOVO</button>
+  </div>
+
+  <div class="cartao" id="bloco-form" hidden>
+    <h2>Faça sua inscrição</h2>
+    <p class="aviso" id="convocado" hidden>Use o mesmo telefone que você deixou na lista de espera.</p>
+    <form id="form" novalidate>
+      <div class="campo" data-campo="nome"><label for="nome">Nome completo</label><input type="text" id="nome" name="nome" autocomplete="name" maxlength="80" placeholder="Nome e sobrenome"><span class="msg-erro" role="alert"></span></div>
+      <div class="campo" data-campo="telefone"><label for="telefone">Telefone com WhatsApp</label><input type="tel" id="telefone" name="telefone" autocomplete="tel-national" inputmode="numeric" placeholder="(27) 99999-9999"><span class="msg-erro" role="alert"></span></div>
+      <fieldset class="campo" data-campo="carne"><legend>Qual carne você vai levar? (500 g)</legend>
+        <div class="opcoes" id="op-carne">
+          <label class="opcao"><input type="radio" name="carne" value="bovina">Carne bovina<small></small></label>
+          <label class="opcao"><input type="radio" name="carne" value="frango">Frango<small></small></label>
+          <label class="opcao"><input type="radio" name="carne" value="linguica">Linguiça<small></small></label>
+        </div><span class="msg-erro" role="alert"></span></fieldset>
+      <fieldset class="campo" data-campo="refrigerante"><legend>Qual refrigerante você vai levar?</legend>
+        <div class="opcoes duas" id="op-refri"></div><span class="msg-erro" role="alert"></span></fieldset>
+      <div class="campo" data-campo="refrigerante_outro" id="c-outro" hidden><label for="refrigerante_outro">Qual refrigerante?</label><input type="text" id="refrigerante_outro" name="refrigerante_outro" maxlength="40"><span class="msg-erro" role="alert"></span></div>
+      <fieldset class="campo"><legend>Confirme que está ciente</legend>
+        <div class="opcoes">
+        <div data-campo="ciente_carne"><label class="ciente"><input type="checkbox" name="ciente_carne">Vou levar 500 g da carne que escolhi.</label><span class="msg-erro" role="alert"></span></div>
+        <div data-campo="ciente_refri"><label class="ciente"><input type="checkbox" name="ciente_refri">Vou levar 1 refrigerante.</label><span class="msg-erro" role="alert"></span></div>
+        <div data-campo="ciente_valor"><label class="ciente"><input type="checkbox" name="ciente_valor">A contribuição de R$ 7,00 por pessoa é obrigatória.</label><span class="msg-erro" role="alert"></span></div>
+        </div></fieldset>
+      <p class="aviso erro" id="form-erro" role="alert" hidden></p>
+      <button class="btn">CONTINUAR PARA A CONTRIBUIÇÃO</button>
+    </form>
+  </div>
+
+  <div class="cartao" id="bloco-pagar" hidden tabindex="-1">
+    <h2>Falta pouco!</h2>
+    <dl class="resumo" id="p-dados"></dl>
+    <button class="btn discreto" type="button" id="p-voltar" style="margin:14px 0 24px">Corrigir meus dados</button>
+    <h3>1. Faça sua contribuição</h3>
+    <p class="dica">O pagamento abre em outra página. Depois, volte aqui para finalizar.</p>
+    <a class="btn" id="p-link" target="_blank" rel="noopener">PAGAR R$ 7,00 PELO INFINITEPAY</a>
+    <h3 style="margin-top:26px">2. Finalize a inscrição</h3>
+    <p class="dica" id="p-dica">Este botão libera depois que você acessar o InfinitePay.</p>
+    <button class="btn" type="button" id="p-fim" disabled>FINALIZAR MINHA INSCRIÇÃO</button>
+    <div class="aviso erro" id="p-erro" role="alert" style="margin-top:16px" hidden></div>
+  </div>
+
+  <div class="cartao" id="bloco-espera" hidden>
+    <div id="e-lotado"><h2>Inscrições encerradas!</h2><p>Todas as 60 vagas do Virada com o DEEP 2027 foram preenchidas.</p></div>
+    <div id="e-reservada"><h2>Vaga da lista de espera</h2><p>A vaga liberada está reservada para quem a liderança chamou da lista de espera.</p>
+      <button class="btn claro" type="button" id="e-chamado" style="margin-bottom:24px">FUI CHAMADO PELA LIDERANÇA</button></div>
+    <form id="form-espera" novalidate>
+      <h3 style="margin-bottom:8px">Entre na lista de espera</h3>
+      <p class="dica">Se alguém cancelar, a liderança entra em contato com você. Estar na lista não garante a vaga.</p>
+      <div class="campo" data-campo="nome"><label for="e-nome">Nome completo</label><input type="text" id="e-nome" name="nome" autocomplete="name" maxlength="80"><span class="msg-erro" role="alert"></span></div>
+      <div class="campo" data-campo="telefone"><label for="e-tel">Telefone com WhatsApp</label><input type="tel" id="e-tel" name="telefone" inputmode="numeric" autocomplete="tel-national" placeholder="(27) 99999-9999"><span class="msg-erro" role="alert"></span></div>
+      <p class="aviso erro" data-geral role="alert" hidden></p>
+      <button class="btn">ENTRAR NA LISTA DE ESPERA</button>
+    </form>
+    <div class="aviso" id="e-ok" role="status" hidden></div>
+  </div>
+</section>
+
+<section>
+  <details id="cancelar"><summary>Preciso cancelar minha inscrição</summary>
+    <form id="form-cancelar" novalidate class="cartao">
+      <p class="dica">Informe o telefone cadastrado e o código de 6 caracteres que apareceu na confirmação. Se perdeu o código, fale com a liderança.</p>
+      <div class="campo" data-campo="telefone"><label for="c-tel">Telefone cadastrado</label><input type="tel" id="c-tel" name="telefone" inputmode="numeric" placeholder="(27) 99999-9999"><span class="msg-erro" role="alert"></span></div>
+      <div class="campo" data-campo="codigo"><label for="c-cod">Código de cancelamento</label><input type="text" id="c-cod" name="codigo" maxlength="8" autocapitalize="characters" autocomplete="off"><span class="msg-erro" role="alert"></span></div>
+      <label class="ciente" style="margin-bottom:20px"><input type="checkbox" name="certeza">Quero cancelar e liberar minha vaga para outra pessoa.</label>
+      <p class="aviso erro" data-geral role="alert" hidden></p>
+      <button class="btn claro">CANCELAR MINHA INSCRIÇÃO</button>
+    </form>
+    <div class="aviso" id="c-ok" role="status" hidden></div>
+  </details>
+</section>
+<footer>Seus dados são usados apenas para a organização deste evento.</footer>
+</main>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="config.js?v=1"></script><script src="comum.js?v=1"></script><script src="app.js?v=1"></script>
+</body></html>
