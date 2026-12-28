@@ -118,7 +118,7 @@ form.addEventListener('submit', ev => {
       if (r.campo && erroCampo(form, r.campo, r.msg)) return focoErro(form);
       $('#form-erro').textContent = r.msg; $('#form-erro').hidden = false; return;
     }
-    rasc = { tel: eu.telefone, dados: d, token: r.token, acessou: r.acessou }; salvar(); await irPagar(true);
+    rasc = { tel: eu.telefone, dados: d, token: r.token, acessou: r.acessou, pixId: rasc.pixId, pixAte: rasc.pixAte }; salvar(); await irPagar(true);
   });
 });
 
@@ -129,11 +129,28 @@ async function irPagar(foco) {
   $('#p-dados').innerHTML = linhas({ Nome: eu.nome, Telefone: telFmt(eu.telefone), Carne: CARNES[d.carne] + ' (500 g)', Refrigerante: d.refrigerante === 'Outro' ? d.refrigerante_outro : d.refrigerante });
   $('#p-erro').hidden = true; $('#pix-area').hidden = true; pix = null; modo(); liberar(); desenhar();
   if (foco) { $('#bloco-pagar').scrollIntoView(); $('#bloco-pagar').focus({ preventScroll: true }); }
-  const r = await rpc('virada_pix', { p_token: t });
-  if (rasc.token !== t) return;
+  carregarQr(); // já deixa o gerador pronto, para o QR aparecer na hora
+  let r; for (let n = 0; n < 4; n++) { r = await rpc('virada_pix', { p_token: t }); if (rasc.token !== t) return; if (r.erro !== 'rede') break; await new Promise(x => setTimeout(x, 1200)); }
   if (r.erro === 'etapa') return expirou(r.msg);
-  pix = r.ok && r.chave ? pixCodigo(r.chave, r.valor) : null; modo();
+  pix = r.ok && r.chave ? r : null; modo(); prazo();
 }
+/* O código Pix vale 20 minutos no app. Não prende vaga nem bloqueia ninguém; quem já pagou pode finalizar mesmo depois. */
+const PRAZO = 20 * 60e3;
+function codigo() {
+  if (!rasc.pixAte || Date.now() >= rasc.pixAte) { rasc.pixId = 'VIRADA' + eu.telefone + String(Math.floor(Math.random() * 9000) + 1000); rasc.pixAte = Date.now() + PRAZO; salvar(); }
+  prazo(); return pixCodigo(pix.chave, pix.valor, rasc.pixId);
+}
+function prazo() {
+  const p = $('#pix-prazo'), f = (rasc.pixAte || 0) - Date.now(); p.hidden = !pix || !rasc.pixAte; if (p.hidden) return;
+  const venceu = f <= 0; let t;
+  if (venceu) { $('#pix-area').hidden = true; $('#pix-area').innerHTML = ''; t = 'O código Pix venceu. Se já pagou, é só finalizar abaixo. Se ainda não pagou, toque para gerar um novo.'; }
+  else t = `Código válido por ${Math.floor(f / 60e3)}:${String(Math.floor(f / 1e3) % 60).padStart(2, '0')}`;
+  if (p.textContent !== t) p.textContent = t;
+  p.setAttribute('aria-live', 'off');
+  $('#pix-copiar').textContent = venceu ? 'COPIAR NOVO CÓDIGO PIX' : 'COPIAR CÓDIGO PIX'; $('#pix-qr').textContent = venceu ? 'GERAR NOVO QR CODE' : 'GERAR QR CODE';
+}
+setInterval(() => { if (etapa === 'pagar' && !document.hidden) prazo(); }, 1000);
+const carregarQr = () => window.qrcode ? Promise.resolve() : new Promise(ok => { const s = document.createElement('script'); s.src = 'qrcode.js?v=3'; s.onload = ok; s.onerror = () => { s.remove(); ok(); }; document.head.append(s); });
 function modo() { // com chave Pix cadastrada, o Pix no app vem primeiro e o InfinitePay vira a opção do cartão
   $('#pix').hidden = !pix; $('#p-link').classList.toggle('claro', !!pix);
   $('#p-link').textContent = pix ? 'PAGAR COM CARTÃO PELO INFINITEPAY' : 'PAGAR R$ 7,23 PELO INFINITEPAY';
@@ -146,14 +163,15 @@ function liberar() {
 function acessou() { rasc.acessou = true; salvar(); rpc('virada_pagamento_aberto', { p_token: rasc.token }); setTimeout(liberar, 600); }
 function expirou(m) { rasc = { tel: eu.telefone, dados: rasc.dados }; etapa = 'form'; salvar(); desenhar(); $('#form-erro').textContent = m; $('#form-erro').hidden = false; }
 $('#pix-copiar').onclick = async () => {
-  try { await navigator.clipboard.writeText(pix); }
-  catch { const t = document.createElement('textarea'); t.value = pix; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); if (!ok) return toast('Não consegui copiar. Use o QR Code.'); }
+  const cod = codigo();
+  try { await navigator.clipboard.writeText(cod); }
+  catch { const t = document.createElement('textarea'); t.value = cod; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); if (!ok) return toast('Não consegui copiar. Use o QR Code.'); }
   toast('Código Pix copiado. Cole no app do seu banco.'); acessou();
 };
 $('#pix-qr').onclick = e => ocupado(e.currentTarget, async () => {
-  if (!window.qrcode) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'qrcode.js?v=2'; s.onload = ok; s.onerror = no; document.head.append(s); }).catch(() => { });
+  await carregarQr();
   if (!window.qrcode) return toast('Não consegui gerar o QR Code. Copie o código Pix.');
-  const q = qrcode(0, 'M'); q.addData(pix); q.make(); const a = $('#pix-area'); a.innerHTML = q.createSvgTag({ cellSize: 6, margin: 6, scalable: true }); a.setAttribute('role', 'img'); a.setAttribute('aria-label', 'QR Code do Pix de R$ 7,23'); a.hidden = false; a.scrollIntoView({ block: 'center' }); acessou();
+  const q = qrcode(0, 'M'); q.addData(codigo()); q.make(); const a = $('#pix-area'); a.innerHTML = q.createSvgTag({ cellSize: 6, margin: 6, scalable: true }); a.setAttribute('role', 'img'); a.setAttribute('aria-label', 'QR Code do Pix de R$ 7,23'); a.hidden = false; a.scrollIntoView({ block: 'center' }); acessou();
 });
 $('#p-link').onclick = e => ocupado(e.currentTarget, async () => {
   $('#p-erro').hidden = true;
@@ -166,6 +184,7 @@ $('#p-voltar').onclick = () => { etapa = 'form'; rasc.anterior = rasc.token; ras
 $('#p-fim').onclick = e => ocupado(e.currentTarget, async () => {
   $('#p-erro').hidden = true;
   let r = await rpc('virada_finalizar', { p_token: rasc.token });
+  if (r.erro === 'rede') { await new Promise(x => setTimeout(x, 1200)); r = await rpc('virada_finalizar', { p_token: rasc.token }); } // repetir é seguro: não duplica
   if (r.erro === 'pagamento' && rasc.acessou) { // o aviso de acesso não chegou ao servidor (internet oscilou)
     const m = await rpc('virada_pagamento_aberto', { p_token: rasc.token });
     r = m.ok ? await rpc('virada_finalizar', { p_token: rasc.token }) : { ok: false, erro: 'rede', msg: m.msg || r.msg };
