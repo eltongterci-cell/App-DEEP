@@ -65,6 +65,7 @@ function desenhar() {
   $('#l-espera').innerHTML = d.espera.map((e, n) => `<div class="pessoa"><div><div class="nome">${n + 1}. ${esc(e.nome)}</div><div class="dica">${telFmt(e.telefone)} · entrou em ${quando(e.criada_em)}${e.situacao === 'chamado' ? `<br><strong style="color:var(--laranja)">Chamado em ${quando(e.chamado_em)}</strong>` : ''}</div></div>
     <div class="acoes"><a class="mini lj" data-chamar="${e.id}" target="_blank" rel="noopener" href="https://wa.me/55${e.telefone}?text=${encodeURIComponent(`A paz do Senhor, ${e.nome.split(' ')[0]}! Abriu uma vaga no Virada com o DEEP 2027 e estamos chamando você da lista de espera.\n\nPara garantir, conclua sua inscrição usando este mesmo número de telefone:\n${PUBLICO}`)}">${e.situacao === 'chamado' ? 'Chamar de novo' : 'Chamar'}</a>${e.situacao === 'chamado' ? `<button class="mini" data-esp="aguardando" data-id="${e.id}">Desfazer</button>` : ''}<button class="mini" data-esp="removido" data-id="${e.id}">Remover</button></div></div>`).join('') || vazio('Ninguém na lista de espera.');
   $('#l-canceladas').innerHTML = d.canc.map(i => `<div class="pessoa"><div><div class="nome">${esc(i.nome)}</div><div class="dica">${telFmt(i.telefone)} · ${CARNES[i.carne]} · ${esc(i.refrigerante)}<br>Cancelada em ${quando(i.cancelada_em)} por ${esc(i.cancelada_por)}</div></div></div>`).join('') || vazio('Nenhuma inscrição cancelada.');
+  $('#limpar').hidden = !d.canc.length;
   $('#l-admins').innerHTML = D.admins.filter(a => a.ativo).map(a => `<div class="pessoa"><div><div class="nome">${esc(a.nome)}${a.id === D.eu.id ? ' (você)' : ''}</div><div class="dica">Usuário: ${esc(a.usuario)}${a.tem_senha ? '' : ' · ainda não criou a senha'}</div></div><div class="acoes"><button class="mini" data-adm="link" data-id="${a.id}">Link para criar senha</button></div></div>`).join('');
   $('#l-registro').innerHTML = D.registro.map(r => li(`${esc(r.acao)}${r.detalhes.nome ? ': ' + esc(r.detalhes.nome) : ''}<br><span class="dica">${esc(r.quem)}</span>`, `<span class="dica">${quando(r.em)}</span>`)).join('') || li('Nenhuma ação ainda.', '');
   const f = $('#f-config'); if (!f.dataset.sujo) { for (const k of ['limite_frango', 'limite_linguica']) f[k].value = g[k] ?? ''; f.infinitetag.value = g.infinitetag ? '$' + g.infinitetag : ''; f.whatsapp_contato.value = telFmt(g.whatsapp_contato); }
@@ -114,6 +115,8 @@ $('#l-espera').addEventListener('click', e => {
   if (!t.dataset.esp) return; const p = D.espera.find(x => x.id == t.dataset.id), go = () => acao('virada_admin_espera', { p_id: p.id, p_acao: t.dataset.esp }, 'Lista atualizada.');
   t.dataset.esp === 'removido' ? confirmar('Remover da lista?', `<strong>${esc(p.nome)}</strong> sai da lista de espera.`, 'REMOVER', go) : go();
 });
+
+$('#limpar').onclick = () => confirmar('Limpar canceladas?', 'Elas somem do painel e do Excel. As inscrições ativas não mudam.', 'LIMPAR', () => acao('virada_admin_limpar_canceladas', {}, 'Canceladas limpas.'));
 
 /* ---------- ajustes ---------- */
 const fc = $('#f-config');
