@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0b0908">
 <link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone.png">
-<link rel="stylesheet" href="estilo.css?v=4">
+<link rel="stylesheet" href="estilo.css?v=6">
 </head>
 <body>
 <div class="painel">
@@ -48,6 +48,7 @@
     <label for="busca" class="dica">Pesquisar por nome ou telefone</label><input type="search" id="busca" autocomplete="off" style="margin:6px 0 14px">
     <label class="ciente" style="margin-bottom:10px"><input type="checkbox" id="i-falta">Mostrar só quem falta confirmar o pagamento</label>
     <div id="l-inscritos"></div>
+    <div id="b-parados" class="cartao" style="margin-top:28px" hidden><h3>Começaram e não finalizaram</h3><p class="dica" style="margin-top:6px">Ainda não têm vaga. Se alguém daqui já pagou, peça para entrar de novo no link e tocar em finalizar.</p><div id="l-parados"></div></div>
   </section>
   <section data-tela="convidados" hidden class="grade">
     <div class="cartao"><h3 style="margin-bottom:8px">Adicionar à lista</h3>
@@ -83,5 +84,5 @@
 </div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="config.js?v=4"></script><script src="comum.js?v=4"></script><script src="lista.js?v=4"></script><script src="excel.js?v=4"></script><script src="painel.js?v=4"></script>
+<script src="config.js?v=6"></script><script src="comum.js?v=6"></script><script src="lista.js?v=6"></script><script src="excel.js?v=6"></script><script src="painel.js?v=6"></script>
 </body></html>

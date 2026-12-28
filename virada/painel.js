@@ -15,7 +15,7 @@ $('#f-ativar').addEventListener('submit', e => { e.preventDefault(); const f = e
   if ($('#a1').value !== $('#a2').value) return geral(f, 'As senhas não são iguais.');
   ocupado($('button', f), async () => { const r = await rpc('virada_admin_ativar', { p_codigo: codigo, p_senha: $('#a1').value }); if (!r.ok) return geral(f, r.msg); f.reset(); entrou(r); }); });
 $('#sair').onclick = async () => { await rpc('virada_admin_sair', { p_sessao: sessao }); fora(); };
-function fora(m) { sessao = null; D = null; guarda.gravar('sessao', null); for (const id of ['l-inscritos', 'l-espera', 'l-canceladas', 'l-admins', 'l-registro', 'l-convidados']) $('#' + id).innerHTML = ''; if ($('#dlg').open) $('#dlg').close(); tela('login'); geral($('#f-login'), m); }
+function fora(m) { sessao = null; D = null; guarda.gravar('sessao', null); for (const id of ['l-inscritos', 'l-espera', 'l-canceladas', 'l-admins', 'l-registro', 'l-convidados', 'l-parados']) $('#' + id).innerHTML = ''; if ($('#dlg').open) $('#dlg').close(); tela('login'); geral($('#f-login'), m); }
 async function acao(fn, corpo, ok) {
   const r = await rpc(fn, { p_sessao: sessao, ...corpo });
   if (r.erro === 'sessao') { fora(r.msg); return r; }
@@ -25,11 +25,11 @@ async function acao(fn, corpo, ok) {
 /* ---------- dados ao vivo ---------- */
 async function carregar() {
   if (!sessao) return;
-  const s = sessao, r = await rpc('virada_admin_painel', { p_sessao: s });
+  const s = sessao, [r, pr] = await Promise.all([rpc('virada_admin_painel', { p_sessao: s }), rpc('virada_admin_parados', { p_sessao: s })]);
   if (s !== sessao) return;
   if (r.erro === 'sessao') return fora(r.msg);
   if (!r.ok) { tela('painel'); $('#vivo').textContent = 'Sem conexão. Tentando de novo…'; return; }
-  D = r; tela('painel'); $('#vivo').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR') + '. A tela se atualiza sozinha.';
+  r.parados = pr.ok ? pr.lista : D?.parados || []; D = r; tela('painel'); $('#vivo').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR') + '. A tela se atualiza sozinha.';
   const a = JSON.stringify(r); if (a !== assinatura) { assinatura = a; desenhar(); }
 }
 const contar = (l, k) => l.reduce((o, i) => (o[i[k]] = (o[i[k]] || 0) + 1, o), {});
@@ -50,6 +50,7 @@ function desenhar() {
   if (!g.infinitetag) av.push(['As inscrições estão fechadas: falta colocar sua InfiniteTag em Ajustes.', 1]);
   if (!D.convidados.length) av.push(['A lista de convidados está vazia, então ninguém consegue entrar. Adicione as pessoas na aba Convidados.', 1]);
   for (const k of esg) av.push([`${CARNES[k]} atingiu o limite. Novas escolhas estão bloqueadas.`]);
+  if (D.parados.length) av.push([`${D.parados.length === 1 ? '1 pessoa começou' : D.parados.length + ' pessoas começaram'} e não ${D.parados.length === 1 ? 'finalizou' : 'finalizaram'} a inscrição. Veja no fim da aba Inscritos.`]);
   if (d.vagas === 0) av.push(['As 60 vagas foram preenchidas. Novas inscrições estão bloqueadas.']);
   if (d.vagas > 0 && d.espera.length) av.push([`${d.vagas === 1 ? 'Há 1 vaga liberada' : `Há ${d.vagas} vagas liberadas`} e ${d.espera.length === 1 ? '1 pessoa' : d.espera.length + ' pessoas'} na lista de espera. Chame pela aba Lista de espera.`]);
   if (g.infinitetag && g.limite_frango == null && g.limite_linguica == null) av.push(['Frango e linguiça estão sem limite. Se quiser limitar, defina em Ajustes.']);
@@ -58,6 +59,9 @@ function desenhar() {
   esgotadas = esg;
 
   listar();
+  $('#b-parados').hidden = !D.parados.length;
+  $('#l-parados').innerHTML = D.parados.map(x => `<div class="pessoa"><div><div class="nome">${esc(x.nome)}</div><div class="dica">${telFmt(x.telefone)} · ${quando(x.em)}<br>${x.abriu_pagamento ? '<span class="sel">Abriu o pagamento</span>' : 'Não chegou a abrir o pagamento'}</div></div>
+    <div class="acoes"><a class="mini lj" target="_blank" rel="noopener" href="https://wa.me/55${x.telefone}?text=${encodeURIComponent(`A paz do Senhor, ${x.nome.split(' ')[0]}! Vimos que você começou a inscrição da Virada com o DEEP 2027, mas ainda não finalizou.\n\nPara garantir sua vaga, entre no link com seu nome e telefone e toque em finalizar:\n${PUBLICO}`)}">Lembrar no WhatsApp</a></div></div>`).join('');
   $('#l-espera').innerHTML = d.espera.map((e, n) => `<div class="pessoa"><div><div class="nome">${n + 1}. ${esc(e.nome)}</div><div class="dica">${telFmt(e.telefone)} · entrou em ${quando(e.criada_em)}${e.situacao === 'chamado' ? `<br><strong style="color:var(--laranja)">Chamado em ${quando(e.chamado_em)}</strong>` : ''}</div></div>
     <div class="acoes"><a class="mini lj" data-chamar="${e.id}" target="_blank" rel="noopener" href="https://wa.me/55${e.telefone}?text=${encodeURIComponent(`A paz do Senhor, ${e.nome.split(' ')[0]}! Abriu uma vaga no Virada com o DEEP 2027 e estamos chamando você da lista de espera.\n\nPara garantir, conclua sua inscrição usando este mesmo número de telefone:\n${PUBLICO}`)}">${e.situacao === 'chamado' ? 'Chamar de novo' : 'Chamar'}</a>${e.situacao === 'chamado' ? `<button class="mini" data-esp="aguardando" data-id="${e.id}">Desfazer</button>` : ''}<button class="mini" data-esp="removido" data-id="${e.id}">Remover</button></div></div>`).join('') || vazio('Ninguém na lista de espera.');
   $('#l-canceladas').innerHTML = d.canc.map(i => `<div class="pessoa"><div><div class="nome">${esc(i.nome)}</div><div class="dica">${telFmt(i.telefone)} · ${CARNES[i.carne]} · ${esc(i.refrigerante)}<br>Cancelada em ${quando(i.cancelada_em)} por ${esc(i.cancelada_por)}</div></div></div>`).join('') || vazio('Nenhuma inscrição cancelada.');

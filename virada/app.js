@@ -27,9 +27,10 @@ $('#form-porta').addEventListener('submit', ev => {
   ocupado($('button', f), async () => {
     const r = await rpc('virada_entrar', { p_nome: nome, p_telefone: tel });
     if (!r.ok) { if (!(r.campo && erroCampo(f, r.campo, r.msg))) geral(f, r.msg); return; }
-    await entrou(r); scrollTo({ top: $('#dentro').offsetTop - 12 });
+    await entrou(r); aoTopo();
   });
 });
+const aoTopo = () => scrollTo({ top: $('#dentro').getBoundingClientRect().top + scrollY - 12 });
 async function entrou(r) {
   eu = { nome: r.nome, telefone: r.telefone }; guarda.gravar('entrada', eu);
   if (rasc.tel !== eu.telefone) { rasc = { tel: eu.telefone }; form.reset(); }
@@ -83,6 +84,9 @@ function desenhar() {
   $('#bloco-breve').hidden = pagando || lista || st.aberto;
   $('#bloco-form').hidden = pagando || lista || !st.aberto;
   $('#convocado').hidden = espera !== 'chamado';
+  $$('.info').forEach(x => x.hidden = pagando); // na hora de pagar, só o pagamento na tela
+  const passo = insc ? 3 : pagando ? 2 : 1; $('#passos').hidden = lista || (!st.aberto && !insc);
+  $$('#passos li').forEach(x => { x.className = +x.dataset.p < passo || insc ? 'feito' : +x.dataset.p === passo ? 'atual' : ''; +x.dataset.p === passo ? x.setAttribute('aria-current', 'step') : x.removeAttribute('aria-current'); });
 }
 $('#recarregar').onclick = e => ocupado(e.currentTarget, atualizar);
 
@@ -90,7 +94,7 @@ $('#recarregar').onclick = e => ocupado(e.currentTarget, atualizar);
 function ler() {
   const f = new FormData(form), g = k => String(f.get(k) || '').trim();
   return { carne: g('carne'), refrigerante: g('refrigerante'), refrigerante_outro: g('refrigerante_outro'),
-    ciente_carne: f.has('ciente_carne'), ciente_refri: f.has('ciente_refri'), ciente_valor: f.has('ciente_valor') };
+    ciente: f.has('ciente') };
 }
 const outro = () => { $('#c-outro').hidden = form.elements.refrigerante.value !== 'Outro'; };
 function preencher(d) {
@@ -103,7 +107,7 @@ function validar(d) {
   if (!d.carne) e.carne = 'Escolha uma categoria de carne.';
   if (!d.refrigerante) e.refrigerante = 'Escolha o refrigerante que você vai levar.';
   if (d.refrigerante === 'Outro' && d.refrigerante_outro.length < 2) e.refrigerante_outro = 'Escreva qual refrigerante você vai levar.';
-  for (const k of ['ciente_carne', 'ciente_refri', 'ciente_valor']) if (!d[k]) e[k] = 'Confirme para continuar.';
+  if (!d.ciente) e.ciente = 'Toque aqui em cima para confirmar.';
   return e;
 }
 form.addEventListener('submit', ev => {
@@ -111,7 +115,7 @@ form.addEventListener('submit', ev => {
   const d = ler(), e = validar(d);
   if (Object.keys(e).length) { for (const k in e) erroCampo(form, k, e[k]); $('#form-erro').textContent = 'Faltam informações. Confira os campos marcados.'; $('#form-erro').hidden = false; return focoErro(form); }
   ocupado($('button', form), async () => {
-    const r = await rpc('virada_iniciar', { p: { ...d, ...eu, anterior: rasc.anterior || null } });
+    const r = await rpc('virada_iniciar', { p: { ...d, ciente_carne: d.ciente, ciente_refri: d.ciente, ciente_valor: d.ciente, ...eu, anterior: rasc.anterior || null } });
     if (!r.ok) {
       if (r.erro === 'fora') return sair(r.msg);
       if (r.erro !== 'rede') { await revalidar(); await atualizar(); }
@@ -128,7 +132,7 @@ async function irPagar(foco) {
   etapa = 'pagar'; const d = rasc.dados, t = rasc.token;
   $('#p-dados').innerHTML = linhas({ Nome: eu.nome, Telefone: telFmt(eu.telefone), Carne: CARNES[d.carne] + ' (500 g)', Refrigerante: d.refrigerante === 'Outro' ? d.refrigerante_outro : d.refrigerante });
   $('#p-erro').hidden = true; $('#pix-area').hidden = true; pix = null; modo(); liberar(); desenhar();
-  if (foco) { $('#bloco-pagar').scrollIntoView(); $('#bloco-pagar').focus({ preventScroll: true }); }
+  if (foco) { aoTopo(); $('#bloco-pagar').focus({ preventScroll: true }); }
   carregarQr(); // já deixa o gerador pronto, para o QR aparecer na hora
   let r; for (let n = 0; n < 4; n++) { r = await rpc('virada_pix', { p_token: t }); if (rasc.token !== t) return; if (r.erro !== 'rede') break; await new Promise(x => setTimeout(x, 1200)); }
   if (r.erro === 'etapa') return expirou(r.msg);
@@ -150,15 +154,15 @@ function prazo() {
   $('#pix-copiar').textContent = venceu ? 'COPIAR NOVO CÓDIGO PIX: R$ 7,00' : 'COPIAR CÓDIGO PIX: R$ 7,00'; $('#pix-qr').textContent = venceu ? 'GERAR NOVO QR CODE: R$ 7,00' : 'GERAR QR CODE PIX: R$ 7,00';
 }
 setInterval(() => { if (etapa === 'pagar' && !document.hidden) prazo(); }, 1000);
-const carregarQr = () => window.qrcode ? Promise.resolve() : new Promise(ok => { const s = document.createElement('script'); s.src = 'qrcode.js?v=5'; s.onload = ok; s.onerror = () => { s.remove(); ok(); }; document.head.append(s); });
+const carregarQr = () => window.qrcode ? Promise.resolve() : new Promise(ok => { const s = document.createElement('script'); s.src = 'qrcode.js?v=6'; s.onload = ok; s.onerror = () => { s.remove(); ok(); }; document.head.append(s); });
 function modo() { // com chave Pix cadastrada, o Pix no app vem primeiro e o InfinitePay vira a opção do cartão
   $('#pix').hidden = !pix; $('#p-link').classList.toggle('claro', !!pix);
   $('#p-link').textContent = pix ? 'PAGAR R$ 7,23 COM CARTÃO' : 'PAGAR R$ 7,23 PELO INFINITEPAY';
   $('#p-info').textContent = pix ? 'O cartão abre na página do InfinitePay. Depois, volte aqui para finalizar.' : 'Abre em outra página. Lá, escolha Pix para ver o QR Code ou copiar o código. Depois, volte aqui para finalizar.';
 }
 function liberar() {
-  $('#p-fim').disabled = !rasc.acessou;
-  $('#p-dica').textContent = rasc.acessou ? 'Depois de fazer sua contribuição, finalize aqui para garantir a vaga.' : 'Este botão libera depois que você acessar o pagamento.';
+  $('#p-fim').disabled = !rasc.acessou; $('#p-fim').textContent = rasc.acessou ? 'JÁ PAGUEI: FINALIZAR INSCRIÇÃO' : 'FINALIZAR MINHA INSCRIÇÃO';
+  $('#p-dica').textContent = rasc.acessou ? 'Já pagou? Toque abaixo para garantir sua vaga.' : 'Este botão libera depois que você acessar o pagamento.';
 }
 function acessou() { rasc.acessou = true; salvar(); rpc('virada_pagamento_aberto', { p_token: rasc.token }); setTimeout(liberar, 600); }
 function expirou(m) { rasc = { tel: eu.telefone, dados: rasc.dados }; etapa = 'form'; salvar(); desenhar(); $('#form-erro').textContent = m; $('#form-erro').hidden = false; }
@@ -166,7 +170,7 @@ $('#pix-copiar').onclick = async () => {
   const cod = codigo();
   try { await navigator.clipboard.writeText(cod); }
   catch { const t = document.createElement('textarea'); t.value = cod; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); if (!ok) return toast('Não consegui copiar. Use o QR Code.'); }
-  toast('Código Pix copiado. Cole no app do seu banco.'); acessou();
+  toast('Código copiado! Pague no app do seu banco e volte aqui para finalizar.'); acessou();
 };
 $('#pix-qr').onclick = e => ocupado(e.currentTarget, async () => {
   await carregarQr();
@@ -191,7 +195,7 @@ $('#p-fim').onclick = e => ocupado(e.currentTarget, async () => {
   }
   if (r.ok) {
     insc = r.inscricao; espera = null; rasc = { tel: eu.telefone }; salvar(); form.reset(); outro(); etapa = 'form';
-    comprovante(); desenhar(); $('#sucesso').scrollIntoView(); $('#sucesso').focus({ preventScroll: true }); return atualizar();
+    comprovante(); desenhar(); aoTopo(); $('#sucesso').focus({ preventScroll: true }); return atualizar();
   }
   if (r.erro === 'etapa') return expirou(r.msg);
   const p = $('#p-erro'); p.innerHTML = `<p>${esc(r.msg)}</p>`;
@@ -231,7 +235,7 @@ $('#c-btn').onclick = e => ocupado(e.currentTarget, async () => {
 (async () => {
   if (!eu) return;
   const f = $('#form-porta'); $('#nome').value = eu.nome; $('#telefone').value = telFmt(eu.telefone);
-  await ocupado($('button', f), async () => { const r = await rpc('virada_entrar', quem()); r.ok ? await entrou(r) : r.erro === 'fora' ? sair(r.msg) : geral(f, r.msg); });
+  await ocupado($('button', f), async () => { const r = await rpc('virada_entrar', quem()); if (r.ok) { await entrou(r); if (etapa === 'pagar' || insc) aoTopo(); } else if (r.erro === 'fora') sair(r.msg); else geral(f, r.msg); });
 })();
 setInterval(() => { if (eu && !document.hidden && $('#porta').hidden) { atualizar(); if (++voltas % 5 === 0) revalidar(); } }, 6000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && eu && $('#porta').hidden) { liberar(); revalidar(); atualizar(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && eu && $('#porta').hidden) { liberar(); revalidar(); atualizar(); if (etapa === 'pagar' && rasc.acessou && !insc) { const b = $('#p-fim'); b.scrollIntoView({ block: 'center' }); b.classList.add('pulsa'); setTimeout(() => b.classList.remove('pulsa'), 6000); } } });

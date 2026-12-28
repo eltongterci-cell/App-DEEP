@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone.png">
 <link rel="preload" href="m900i.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=5">
+<link rel="stylesheet" href="estilo.css?v=6">
 </head>
 <body>
 <div class="pagina">
@@ -41,6 +41,8 @@
 <div id="dentro" class="blocos" hidden>
 <p class="ola"><span>Olá, <strong id="ola"></strong></span><button class="mini" type="button" id="trocar">Não é você? Sair</button></p>
 
+<ol class="passos" id="passos" aria-label="Etapas da inscrição"><li data-p="1">Escolher</li><li data-p="2">Pagar</li><li data-p="3">Pronto</li></ol>
+
 <section id="sucesso" class="cartao" hidden tabindex="-1" aria-live="polite">
   <h2>Inscrição realizada com sucesso!</h2>
   <p class="aviso" id="s-pago" style="margin:14px 0 6px"></p>
@@ -56,14 +58,14 @@
   </div>
 </section>
 
-<section class="vagas" aria-live="polite">
+<section class="vagas info" aria-live="polite">
   <div class="pilula"><span class="num" id="v-num">–</span><span class="rot" id="v-rot">vagas<br>disponíveis</span></div>
   <div class="barra"><i id="v-barra"></i></div>
   <div class="dica"><span id="v-insc">Carregando vagas…</span><span>Total: 60</span></div>
   <a class="btn" href="#inscricao" id="v-cta">QUERO ME INSCREVER</a>
 </section>
 
-<section>
+<section class="info">
   <h2>Como será a Virada com o DEEP?</h2>
   <p><strong>Vamos celebrar a chegada de 2027 juntos!</strong></p>
   <p>Após o culto que teremos na Fonte de Vida, nos reuniremos e seguiremos em comboio até o local da nossa confraternização.</p>
@@ -72,7 +74,7 @@
   <p>Será um momento especial de comunhão, unidade e celebração da chegada de um novo ano!</p>
 </section>
 
-<section>
+<section class="info">
   <h2 class="etiqueta"><span>O que cada um leva</span></h2>
   <ul class="levar">
     <li><b>500 g</b><span>de carne, na categoria que você escolher</span></li>
@@ -84,7 +86,7 @@
   <p class="dica" style="margin-top:14px">31 de dezembro de 2026 a 1º de janeiro de 2027, durante toda a noite.</p>
 </section>
 
-<section>
+<section class="info">
   <h2>Dúvidas ou mais informações?</h2>
   <p>Em caso de dúvidas ou necessidade de mais informações sobre o evento, procure a liderança do DEEP: Eltinho e Day.</p>
   <a class="btn claro" id="contato" target="_blank" rel="noopener" hidden>FALAR COM A LIDERANÇA</a>
@@ -114,14 +116,9 @@
       <fieldset class="campo" data-campo="refrigerante"><legend>Qual refrigerante você vai levar?</legend>
         <div class="opcoes duas" id="op-refri"></div><span class="msg-erro" role="alert"></span></fieldset>
       <div class="campo" data-campo="refrigerante_outro" id="c-outro" hidden><label for="refrigerante_outro">Qual refrigerante?</label><input type="text" id="refrigerante_outro" name="refrigerante_outro" maxlength="40"><span class="msg-erro" role="alert"></span></div>
-      <fieldset class="campo"><legend>Confirme que está ciente</legend>
-        <div class="opcoes">
-        <div data-campo="ciente_carne"><label class="ciente"><input type="checkbox" name="ciente_carne">Vou levar 500 g da carne que escolhi.</label><span class="msg-erro" role="alert"></span></div>
-        <div data-campo="ciente_refri"><label class="ciente"><input type="checkbox" name="ciente_refri">Vou levar 1 refrigerante.</label><span class="msg-erro" role="alert"></span></div>
-        <div data-campo="ciente_valor"><label class="ciente"><input type="checkbox" name="ciente_valor">A contribuição é obrigatória: R$ 7,00 no Pix ou R$ 7,23 no cartão.</label><span class="msg-erro" role="alert"></span></div>
-        </div></fieldset>
+      <div class="campo" data-campo="ciente"><label class="ciente"><input type="checkbox" name="ciente"><span><strong>Estou ciente e confirmo:</strong><br>vou levar 500 g da carne que escolhi;<br>vou levar 1 refrigerante;<br>vou pagar a contribuição obrigatória: R$ 7,00 no Pix ou R$ 7,23 no cartão.</span></label><span class="msg-erro" role="alert"></span></div>
       <p class="aviso erro" id="form-erro" role="alert" hidden></p>
-      <button class="btn">CONTINUAR PARA A CONTRIBUIÇÃO</button>
+      <button class="btn">CONTINUAR PARA O PAGAMENTO</button>
     </form>
   </div>
 
@@ -136,7 +133,7 @@
       <button class="btn claro" type="button" id="pix-qr">GERAR QR CODE PIX: R$ 7,00</button>
       <div id="pix-area" class="qr" hidden></div>
       <p class="aviso" id="pix-prazo" role="status" style="margin:0" hidden></p>
-      <p class="dica" id="pix-dica">No app do seu banco, escolha Pix Copia e Cola e cole o código. Quem recebe: Elton Gomes Terci.</p>
+      <ol class="como" id="pix-dica"><li>Toque em <strong>Copiar código Pix</strong>.</li><li>No app do seu banco, abra <strong>Pix Copia e Cola</strong> e pague. Vai aparecer Elton Gomes Terci.</li><li><strong>Volte aqui e finalize.</strong> Sem isso, a vaga não fica garantida.</li></ol>
     </div>
     <button class="btn" type="button" id="p-link">PAGAR R$ 7,23 PELO INFINITEPAY</button>
     <p class="dica" id="p-info" style="margin-top:8px"></p>
@@ -170,5 +167,5 @@
 </main>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="config.js?v=5"></script><script src="comum.js?v=5"></script><script src="app.js?v=5"></script>
+<script src="config.js?v=6"></script><script src="comum.js?v=6"></script><script src="app.js?v=6"></script>
 </body></html>
