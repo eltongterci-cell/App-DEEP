@@ -15,7 +15,7 @@ $('#f-ativar').addEventListener('submit', e => { e.preventDefault(); const f = e
   if ($('#a1').value !== $('#a2').value) return geral(f, 'As senhas não são iguais.');
   ocupado($('button', f), async () => { const r = await rpc('virada_admin_ativar', { p_codigo: codigo, p_senha: $('#a1').value }); if (!r.ok) return geral(f, r.msg); f.reset(); entrou(r); }); });
 $('#sair').onclick = async () => { await rpc('virada_admin_sair', { p_sessao: sessao }); fora(); };
-function fora(m) { sessao = null; D = null; guarda.gravar('sessao', null); for (const id of ['l-inscritos', 'l-espera', 'l-canceladas', 'l-admins', 'l-registro']) $('#' + id).innerHTML = ''; if ($('#dlg').open) $('#dlg').close(); tela('login'); geral($('#f-login'), m); }
+function fora(m) { sessao = null; D = null; guarda.gravar('sessao', null); for (const id of ['l-inscritos', 'l-espera', 'l-canceladas', 'l-admins', 'l-registro', 'l-convidados']) $('#' + id).innerHTML = ''; if ($('#dlg').open) $('#dlg').close(); tela('login'); geral($('#f-login'), m); }
 async function acao(fn, corpo, ok) {
   const r = await rpc(fn, { p_sessao: sessao, ...corpo });
   if (r.erro === 'sessao') { fora(r.msg); return r; }
@@ -47,11 +47,12 @@ function desenhar() {
   $('#c-carnes').innerHTML = d.carnes.map(([k, n, l]) => li(CARNES[k] + ` <span class="dica">${(n / 2).toLocaleString('pt-BR')} kg</span>`, l == null ? n : `${n} de ${l}`)).join('');
   $('#c-refris').innerHTML = d.refris.map(([n, q]) => li(esc(n), q)).join('');
   const esg = d.carnes.filter(([, n, l]) => l != null && n >= l).map(([k]) => k), av = [];
-  if (!g.link_pagamento) av.push(['As inscrições estão fechadas: falta colocar o link do InfinitePay em Ajustes.', 1]);
+  if (!g.infinitetag) av.push(['As inscrições estão fechadas: falta colocar sua InfiniteTag em Ajustes.', 1]);
+  if (!D.convidados.length) av.push(['A lista de convidados está vazia, então ninguém consegue entrar. Adicione as pessoas na aba Convidados.', 1]);
   for (const k of esg) av.push([`${CARNES[k]} atingiu o limite. Novas escolhas estão bloqueadas.`]);
   if (d.vagas === 0) av.push(['As 60 vagas foram preenchidas. Novas inscrições estão bloqueadas.']);
   if (d.vagas > 0 && d.espera.length) av.push([`${d.vagas === 1 ? 'Há 1 vaga liberada' : `Há ${d.vagas} vagas liberadas`} e ${d.espera.length === 1 ? '1 pessoa' : d.espera.length + ' pessoas'} na lista de espera. Chame pela aba Lista de espera.`]);
-  if (g.link_pagamento && g.limite_frango == null && g.limite_linguica == null) av.push(['Frango e linguiça estão sem limite. Se quiser limitar, defina em Ajustes.']);
+  if (g.infinitetag && g.limite_frango == null && g.limite_linguica == null) av.push(['Frango e linguiça estão sem limite. Se quiser limitar, defina em Ajustes.']);
   $('#alertas').innerHTML = av.map(([t, e]) => `<p class="aviso ${e ? 'erro' : ''}" style="margin:0">${t}</p>`).join('');
   if (esgotadas) { const n = esg.filter(k => !esgotadas.includes(k)); if (n.length) { toast(`${n.map(k => CARNES[k]).join(' e ')}: limite atingido!`); navigator.vibrate?.(200); } }
   esgotadas = esg;
@@ -60,9 +61,11 @@ function desenhar() {
   $('#l-espera').innerHTML = d.espera.map((e, n) => `<div class="pessoa"><div><div class="nome">${n + 1}. ${esc(e.nome)}</div><div class="dica">${telFmt(e.telefone)} · entrou em ${quando(e.criada_em)}${e.situacao === 'chamado' ? `<br><strong style="color:var(--laranja)">Chamado em ${quando(e.chamado_em)}</strong>` : ''}</div></div>
     <div class="acoes"><a class="mini lj" data-chamar="${e.id}" target="_blank" rel="noopener" href="https://wa.me/55${e.telefone}?text=${encodeURIComponent(`A paz do Senhor, ${e.nome.split(' ')[0]}! Abriu uma vaga no Virada com o DEEP 2027 e estamos chamando você da lista de espera.\n\nPara garantir, conclua sua inscrição usando este mesmo número de telefone:\n${PUBLICO}`)}">${e.situacao === 'chamado' ? 'Chamar de novo' : 'Chamar'}</a>${e.situacao === 'chamado' ? `<button class="mini" data-esp="aguardando" data-id="${e.id}">Desfazer</button>` : ''}<button class="mini" data-esp="removido" data-id="${e.id}">Remover</button></div></div>`).join('') || vazio('Ninguém na lista de espera.');
   $('#l-canceladas').innerHTML = d.canc.map(i => `<div class="pessoa"><div><div class="nome">${esc(i.nome)}</div><div class="dica">${telFmt(i.telefone)} · ${CARNES[i.carne]} · ${esc(i.refrigerante)}<br>Cancelada em ${quando(i.cancelada_em)} por ${esc(i.cancelada_por)}</div></div></div>`).join('') || vazio('Nenhuma inscrição cancelada.');
-  $('#l-admins').innerHTML = D.admins.filter(a => a.ativo).map(a => `<div class="pessoa"><div><div class="nome">${esc(a.nome)}${a.id === D.eu.id ? ' (você)' : ''}</div><div class="dica">Usuário: ${esc(a.usuario)}${a.tem_senha ? '' : ' · ainda não criou a senha'}</div></div><div class="acoes"><button class="mini" data-adm="link" data-id="${a.id}">Link para criar senha</button>${a.id === D.eu.id ? '' : `<button class="mini" data-adm="remover" data-id="${a.id}">Remover</button>`}</div></div>`).join('');
+  $('#l-admins').innerHTML = D.admins.filter(a => a.ativo).map(a => `<div class="pessoa"><div><div class="nome">${esc(a.nome)}${a.id === D.eu.id ? ' (você)' : ''}</div><div class="dica">Usuário: ${esc(a.usuario)}${a.tem_senha ? '' : ' · ainda não criou a senha'}</div></div><div class="acoes"><button class="mini" data-adm="link" data-id="${a.id}">Link para criar senha</button></div></div>`).join('');
   $('#l-registro').innerHTML = D.registro.map(r => li(`${esc(r.acao)}${r.detalhes.nome ? ': ' + esc(r.detalhes.nome) : ''}<br><span class="dica">${esc(r.quem)}</span>`, `<span class="dica">${quando(r.em)}</span>`)).join('') || li('Nenhuma ação ainda.', '');
-  const f = $('#f-config'); if (!f.dataset.sujo) for (const k of ['link_pagamento', 'limite_frango', 'limite_linguica']) f[k].value = g[k] ?? '', f.whatsapp_contato.value = telFmt(g.whatsapp_contato);
+  const f = $('#f-config'); if (!f.dataset.sujo) { for (const k of ['limite_frango', 'limite_linguica']) f[k].value = g[k] ?? ''; f.infinitetag.value = g.infinitetag ? '$' + g.infinitetag : ''; f.whatsapp_contato.value = telFmt(g.whatsapp_contato); }
+  if (!$('#f-pix').dataset.sujo) $('#chave_pix').value = g.chave_pix ?? '';
+  convidados();
 }
 const plano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function listar() {
@@ -108,9 +111,8 @@ $('#l-espera').addEventListener('click', e => {
 const fc = $('#f-config');
 fc.addEventListener('input', () => fc.dataset.sujo = 1);
 fc.addEventListener('submit', e => { e.preventDefault(); geral(fc);
-  const p = Object.fromEntries(new FormData(fc)); let h = ''; try { h = p.link_pagamento ? new URL(p.link_pagamento.trim()).hostname : ''; } catch { return geral(fc, 'O link de pagamento não é válido. Copie de novo do InfinitePay.'); }
+  const p = Object.fromEntries(new FormData(fc));
   const go = async () => { const r = await acao('virada_admin_config', { p }, 'Ajustes salvos.'); if (r.ok) { delete fc.dataset.sujo; desenhar(); } else geral(fc, r.msg); return r; };
-  if (h && !/(^|\.)infinitepay\.io$/.test(h)) return confirmar('Confira o link', `O link aponta para <strong>${esc(h)}</strong>, que não parece ser do InfinitePay. Deseja usar mesmo assim?`, 'USAR ESTE LINK', go);
   ocupado($('button', fc), go);
 });
 function mostrarLink(nome, cod) {
@@ -119,10 +121,34 @@ function mostrarLink(nome, cod) {
   $('[data-copiar]', dlg).onclick = async () => { try { await navigator.clipboard.writeText(u); toast('Link copiado.'); } catch { toast('Selecione e copie o link na tela.'); } };
   if (!dlg.open) dlg.showModal();
 }
-$('#f-admin').addEventListener('submit', e => { e.preventDefault(); const f = e.currentTarget; ocupado($('button', f), async () => { const nome = f.nome.value, r = await acao('virada_admin_acesso', { p_acao: 'novo', p_nome: nome, p_usuario: f.usuario.value }); if (!r.ok) return toast(r.msg); f.reset(); mostrarLink(nome, r.codigo); }); });
+const fp = $('#f-pix');
+fp.addEventListener('input', () => fp.dataset.sujo = 1);
+fp.addEventListener('submit', e => { e.preventDefault(); geral(fp); ocupado($('button', fp), async () => { const r = await acao('virada_admin_pix', { p_chave: $('#chave_pix').value }, 'Chave Pix salva.'); if (r.ok) { delete fp.dataset.sujo; desenhar(); } else geral(fp, r.msg); }); });
 $('#l-admins').addEventListener('click', e => { const t = e.target, a = D?.admins.find(x => x.id == t.dataset.id); if (!t.dataset.adm) return;
-  if (t.dataset.adm === 'link') return ocupado(t, async () => { const r = await acao('virada_admin_acesso', { p_acao: 'link', p_id: a.id }); r.ok ? mostrarLink(a.nome, r.codigo) : toast(r.msg); });
-  confirmar('Remover acesso?', `<strong>${esc(a.nome)}</strong> não poderá mais entrar no painel.`, 'REMOVER ACESSO', () => acao('virada_admin_acesso', { p_acao: 'remover', p_id: a.id }, 'Acesso removido.')); });
+  ocupado(t, async () => { const r = await acao('virada_admin_acesso', { p_acao: 'link', p_id: a.id }); r.ok ? mostrarLink(a.nome, r.codigo) : toast(r.msg); }); });
+
+/* ---------- convidados ---------- */
+function convidados() {
+  const ins = new Set(D.inscricoes.filter(i => i.situacao === 'ativa').map(i => i.telefone)), q = $('#g-busca').value.trim(), dig = q.replace(/\D/g, ''), falta = $('#g-falta').checked;
+  const tot = D.convidados.length, ja = D.convidados.filter(g => ins.has(g.telefone)).length;
+  $('#g-total').innerHTML = `<strong>${tot}</strong> ${tot === 1 ? 'convidado' : 'convidados'} na lista. <strong>${ja}</strong> já se ${ja === 1 ? 'inscreveu' : 'inscreveram'}.`;
+  $('#l-convidados').innerHTML = D.convidados.filter(g => (!falta || !ins.has(g.telefone)) && (!q || plano(g.nome).includes(plano(q)) || (dig.length > 1 && g.telefone.includes(dig)))).map(g => `<div class="pessoa"><div><div class="nome">${esc(g.nome)}</div><div class="dica">${telFmt(g.telefone)}${ins.has(g.telefone) ? ' · <span class="sel">Inscrito</span>' : ''}</div></div><div class="acoes"><button class="mini" data-tirar="${g.id}">Tirar da lista</button></div></div>`).join('') || vazio(tot ? 'Ninguém encontrado.' : 'Sua lista ainda está vazia.');
+}
+$('#g-busca').addEventListener('input', convidados); $('#g-falta').addEventListener('change', convidados);
+$('#l-convidados').addEventListener('click', e => { const g = D.convidados.find(x => x.id == e.target.dataset.tirar); if (!g) return;
+  confirmar('Tirar da lista?', `<strong>${esc(g.nome)}</strong> não poderá mais entrar na página. Se já estiver inscrito, a inscrição continua até você cancelar.`, 'TIRAR DA LISTA', () => acao('virada_admin_convidados', { p_acao: 'remover', p: { id: g.id } }, 'Convidado removido.')); });
+function previa({ bons, ruins }) {
+  if (!bons.length && !ruins.length) return toast('Não encontrei nenhuma pessoa nessa lista.');
+  dlg.innerHTML = `<h2>Confira a lista</h2><p style="margin:12px 0"><strong>${bons.length}</strong> ${bons.length === 1 ? 'pessoa pronta' : 'pessoas prontas'} para adicionar.</p>
+   ${ruins.length ? `<div class="aviso erro" style="margin-bottom:12px"><p><strong>${ruins.length} não ${ruins.length === 1 ? 'entrou' : 'entraram'}</strong> (falta nome ou o telefone está incompleto):</p>${ruins.slice(0, 30).map(r => `<div class="dica">${esc(r)}</div>`).join('')}</div>` : ''}
+   <ul class="contagem" style="max-height:38vh;overflow:auto;margin-bottom:16px">${bons.map(b => li(esc(b.nome), telFmt(b.telefone) + (b.ajustado ? ' *' : ''))).join('')}</ul>${bons.some(b => b.ajustado) ? '<p class="dica">* Completei com o DDD 27 ou o nono dígito. Confira.</p>' : ''}
+   <p class="aviso erro" data-geral role="alert" hidden></p><div class="pilha">${bons.length ? '<button class="btn" data-sim>ADICIONAR À LISTA</button>' : ''}<button class="btn discreto" data-fechar>Voltar</button></div>`;
+  const s = $('[data-sim]', dlg); if (s) s.onclick = () => ocupado(s, async () => { const r = await acao('virada_admin_convidados', { p_acao: 'adicionar', p: bons.map(({ nome, telefone }) => ({ nome, telefone })) }); if (!r.ok) return dlg.open && geral(dlg, r.msg); $('#g-texto').value = ''; dlg.close(); toast(`${r.salvos} ${r.salvos === 1 ? 'pessoa adicionada' : 'pessoas adicionadas'}${r.recusados ? `, ${r.recusados} recusadas` : ''}.`); });
+  dlg.showModal();
+}
+$('#g-conferir').onclick = () => previa(lerLista($('#g-texto').value));
+$('#g-arquivo').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { previa(await lerArquivo(f)); } catch (er) { console.error(er); toast('Não consegui ler esse arquivo. Tente colar a lista.'); } };
+if (navigator.contacts?.select) { $('#g-agenda').hidden = false; $('#g-agenda').onclick = async () => { try { const c = await navigator.contacts.select(['name', 'tel'], { multiple: true }); if (c.length) previa(lerContatos(c)); } catch { toast('Não foi possível abrir a agenda. Cole a lista ou envie um arquivo.'); } }; }
 
 /* ---------- excel ---------- */
 $('#excel').onclick = e => ocupado(e.currentTarget, async () => {

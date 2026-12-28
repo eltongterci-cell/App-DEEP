@@ -103,3 +103,10 @@ dialog{width:min(520px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflo
 dialog::backdrop{background:#000b}
 .vivo{font-size:.82rem;color:var(--suave)}
 @media(min-width:760px){.numeros{grid-template-columns:repeat(4,1fr)}.grade.dois{grid-template-columns:1fr 1fr}.pessoa{grid-template-columns:1fr auto;align-items:center}.pessoa .acoes{margin:0}}
+
+.blocos{display:grid;gap:40px;min-width:0}
+.ola{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;overflow-wrap:anywhere}.ola .mini{flex:none}
+.qr{background:#fff;border-radius:16px;padding:14px;max-width:300px;width:100%;margin:auto}.qr svg{display:block;width:100%;height:auto}
+textarea{width:100%;min-height:170px;padding:12px 14px;border:2px solid var(--linha);border-radius:12px;background:#0f0c0a;color:inherit;font:inherit;font-size:16px;line-height:1.5}
+textarea:focus{border-color:var(--laranja);outline:none}
+.sel{color:var(--laranja);font-weight:700}
