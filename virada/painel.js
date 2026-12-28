@@ -143,19 +143,37 @@ function convidados() {
   const ins = new Set(D.inscricoes.filter(i => i.situacao === 'ativa').map(i => i.telefone)), q = $('#g-busca').value.trim(), dig = q.replace(/\D/g, ''), falta = $('#g-falta').checked;
   const tot = D.convidados.length, ja = D.convidados.filter(g => ins.has(g.telefone)).length;
   $('#g-total').innerHTML = `<strong>${tot}</strong> ${tot === 1 ? 'convidado' : 'convidados'} na lista. <strong>${ja}</strong> já se ${ja === 1 ? 'inscreveu' : 'inscreveram'}.`;
-  $('#l-convidados').innerHTML = D.convidados.filter(g => (!falta || !ins.has(g.telefone)) && (!q || plano(g.nome).includes(plano(q)) || (dig.length > 1 && g.telefone.includes(dig)))).map(g => `<div class="pessoa"><div><div class="nome">${esc(g.nome)}</div><div class="dica">${telFmt(g.telefone)}${ins.has(g.telefone) ? ' · <span class="sel">Inscrito</span>' : ''}</div></div><div class="acoes"><button class="mini" data-tirar="${g.id}">Tirar da lista</button></div></div>`).join('') || vazio(tot ? 'Ninguém encontrado.' : 'Sua lista ainda está vazia.');
+  $('#l-convidados').innerHTML = D.convidados.filter(g => (!falta || !ins.has(g.telefone)) && (!q || plano(g.nome).includes(plano(q)) || (dig.length > 1 && g.telefone.includes(dig)))).map(g => `<div class="pessoa"><div><div class="nome">${esc(g.nome)}</div><div class="dica">${telFmt(g.telefone)}${ins.has(g.telefone) ? ' · <span class="sel">Inscrito</span>' : ''}</div></div><div class="acoes"><button class="mini lj" data-corrigir="${g.id}">Corrigir</button><button class="mini" data-tirar="${g.id}">Tirar</button></div></div>`).join('') || vazio(tot ? 'Ninguém encontrado.' : 'Sua lista ainda está vazia.');
 }
 $('#g-busca').addEventListener('input', convidados); $('#g-falta').addEventListener('change', convidados);
+$('#l-convidados').addEventListener('click', e => { const g = D.convidados.find(x => x.id == e.target.dataset.corrigir); if (!g) return;
+  dlg.innerHTML = `<h2 style="margin-bottom:16px">Corrigir convidado</h2><form><div class="campo"><label for="k1">Nome</label><input type="text" id="k1" name="nome" maxlength="80" value="${esc(g.nome)}"></div><div class="campo"><label for="k2">WhatsApp com DDD</label><input type="tel" id="k2" name="telefone" inputmode="numeric" value="${telFmt(g.telefone)}"></div><p class="aviso erro" data-geral role="alert" hidden></p><div class="pilha"><button class="btn">SALVAR</button><button type="button" class="btn discreto" data-fechar>Voltar</button></div></form>`;
+  const f = $('form', dlg); mascaraTel(f.telefone);
+  f.onsubmit = ev => { ev.preventDefault(); geral(f); ocupado($('.btn', f), async () => { const r = await acao('virada_admin_convidado_editar', { p_id: g.id, p_nome: f.nome.value, p_telefone: f.telefone.value }, 'Convidado corrigido.'); if (r.ok) dlg.close(); else if (dlg.open) geral(f, r.msg); }); };
+  dlg.showModal(); });
 $('#l-convidados').addEventListener('click', e => { const g = D.convidados.find(x => x.id == e.target.dataset.tirar); if (!g) return;
   confirmar('Tirar da lista?', `<strong>${esc(g.nome)}</strong> não poderá mais entrar na página. Se já estiver inscrito, a inscrição continua até você cancelar.`, 'TIRAR DA LISTA', () => acao('virada_admin_convidados', { p_acao: 'remover', p: { id: g.id } }, 'Convidado removido.')); });
 function previa({ bons, ruins }) {
   if (!bons.length && !ruins.length) return toast('Não encontrei nenhuma pessoa nessa lista.');
-  dlg.innerHTML = `<h2>Confira a lista</h2><p style="margin:12px 0"><strong>${bons.length}</strong> ${bons.length === 1 ? 'pessoa pronta' : 'pessoas prontas'} para adicionar.</p>
-   ${ruins.length ? `<div class="aviso erro" style="margin-bottom:12px"><p><strong>${ruins.length} não ${ruins.length === 1 ? 'entrou' : 'entraram'}</strong> (falta nome ou o telefone está incompleto):</p>${ruins.slice(0, 30).map(r => `<div class="dica">${esc(r)}</div>`).join('')}</div>` : ''}
-   <ul class="contagem" style="max-height:38vh;overflow:auto;margin-bottom:16px">${bons.map(b => li(esc(b.nome), telFmt(b.telefone) + (b.ajustado ? ' *' : ''))).join('')}</ul>${bons.some(b => b.ajustado) ? '<p class="dica">* Completei com o DDD 27 ou o nono dígito. Confira.</p>' : ''}
-   <p class="aviso erro" data-geral role="alert" hidden></p><div class="pilha">${bons.length ? '<button class="btn" data-sim>ADICIONAR À LISTA</button>' : ''}<button class="btn discreto" data-fechar>Voltar</button></div>`;
-  const s = $('[data-sim]', dlg); if (s) s.onclick = () => ocupado(s, async () => { const r = await acao('virada_admin_convidados', { p_acao: 'adicionar', p: bons.map(({ nome, telefone }) => ({ nome, telefone })) }); if (!r.ok) return dlg.open && geral(dlg, r.msg); $('#g-texto').value = ''; dlg.close(); toast(`${r.salvos} ${r.salvos === 1 ? 'pessoa adicionada' : 'pessoas adicionadas'}${r.recusados ? `, ${r.recusados} recusadas` : ''}.`); });
-  dlg.showModal();
+  const jaTem = new Map(D.convidados.map(g => [g.telefone, g.nome]));
+  const linha = x => `<div class="linha"><input type="text" aria-label="Nome" placeholder="Nome" maxlength="80" value="${esc(x.nome)}"><input type="tel" aria-label="Telefone" inputmode="numeric" placeholder="(27) 99999-9999" value="${esc(arrumarTel(x.telefone) ? telFmt(arrumarTel(x.telefone).tel) : x.telefone)}"><button type="button" aria-label="Tirar esta pessoa">×</button><small></small></div>`;
+  dlg.innerHTML = `<h2>Confira e corrija</h2><p style="margin-top:10px">Toque no nome ou no número para arrumar. O × tira a pessoa.</p><p class="aviso" id="pv-total" style="margin:12px 0 0"></p><div class="linhas">${[...ruins, ...bons].map(linha).join('')}</div><p class="aviso erro" data-geral role="alert" hidden></p><div class="pilha"><button class="btn" data-sim></button><button class="btn discreto" data-fechar>Voltar</button></div>`;
+  const s = $('[data-sim]', dlg), cx = $('.linhas', dlg);
+  const ver = () => { const vistos = new Set(), boas = []; let faltam = 0;
+    for (const l of $$('.linha', dlg)) { const [n, t] = $$('input', l), nome = n.value.trim().replace(/\s+/g, ' '), a = arrumarTel(t.value), m = $('small', l); let e = '', ok = '';
+      if (!nomeServe(nome)) e = 'Falta o nome'; else if (!t.value.trim()) e = 'Falta o número'; else if (!a) e = 'Número incompleto: use DDD + 9 dígitos'; else if (vistos.has(a.tel)) e = 'Número repetido nesta lista';
+      if (!e) { vistos.add(a.tel); boas.push({ l, nome, telefone: a.tel }); if (jaTem.has(a.tel)) ok = `Já está na lista como ${jaTem.get(a.tel)}. O nome será trocado.`; } else faltam++;
+      l.classList.toggle('falta', !!e); m.textContent = e || ok; m.className = ok ? 'ok' : ''; }
+    $('#pv-total').innerHTML = `<strong>${boas.length}</strong> ${boas.length === 1 ? 'pronta' : 'prontas'} para salvar${faltam ? `. <strong>${faltam}</strong> para corrigir (em vermelho).` : '.'}`;
+    s.textContent = boas.length === 1 ? 'SALVAR 1 PESSOA' : `SALVAR ${boas.length} PESSOAS`; s.disabled = !boas.length; return { boas, faltam }; };
+  cx.addEventListener('input', ver); cx.addEventListener('focusout', e => { if (e.target.type === 'tel') { const a = arrumarTel(e.target.value); if (a) e.target.value = telFmt(a.tel); } });
+  cx.addEventListener('click', e => { if (e.target.closest('button')) { e.target.closest('.linha').remove(); $$('.linha', dlg).length ? ver() : dlg.close(); } });
+  s.onclick = async () => { const { boas } = ver(); s.disabled = true;
+    const r = await acao('virada_admin_convidados', { p_acao: 'adicionar', p: boas.map(({ nome, telefone }) => ({ nome, telefone })) });
+    if (!r.ok) { if (dlg.open) { geral(dlg, r.msg); ver(); } return; }
+    toast(`${r.salvos} ${r.salvos === 1 ? 'pessoa salva' : 'pessoas salvas'} na lista.`); $('#g-texto').value = '';
+    boas.forEach(b => { jaTem.set(b.telefone, b.nome); b.l.remove(); }); $$('.linha', dlg).length ? ver() : dlg.close(); };
+  ver(); dlg.showModal();
 }
 $('#g-conferir').onclick = () => previa(lerLista($('#g-texto').value));
 $('#g-arquivo').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { previa(await lerArquivo(f)); } catch (er) { console.error(er); toast('Não consegui ler esse arquivo. Tente colar a lista.'); } };

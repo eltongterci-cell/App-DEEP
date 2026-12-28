@@ -124,3 +124,10 @@ textarea:focus{border-color:var(--laranja);outline:none}
 .como{margin:4px 0 0;padding-left:1.3em;display:grid;gap:6px;font-size:.94rem}.como li::marker{color:var(--laranja);font-weight:700}
 @keyframes pulsa{50%{box-shadow:0 0 0 8px #ff7a1a55}}.pulsa{animation:pulsa 1.1s ease-in-out infinite}
 .campo>label.ciente{padding:14px;margin:0;font-weight:500}.ciente strong{display:inline-block;margin-bottom:4px}
+
+.linhas{display:grid;gap:12px;max-height:52vh;overflow:auto;margin:14px 0;padding:2px}
+.linha{display:grid;grid-template-columns:1fr 44px;gap:8px;padding:12px;border:2px solid var(--linha);border-radius:14px}
+.linha.falta{border-color:var(--erro)}
+.linha input{grid-column:1;min-height:46px}
+.linha button{grid-column:2;grid-row:1/3;border:0;background:none;color:var(--suave);font-size:1.6rem;cursor:pointer}
+.linha small{grid-column:1/-1;color:var(--erro);font-weight:700}.linha small:empty{display:none}.linha small.ok{color:var(--suave);font-weight:500}

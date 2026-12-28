@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0b0908">
 <link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone.png">
-<link rel="stylesheet" href="painel.css?v=9">
+<link rel="stylesheet" href="painel.css?v=10">
 </head>
 <body>
 <div class="painel">
@@ -52,12 +52,12 @@
   </section>
   <section data-tela="convidados" hidden class="grade">
     <div class="cartao"><h3 style="margin-bottom:8px">Adicionar à lista</h3>
-      <p class="dica">Só quem está nesta lista consegue entrar na página e se inscrever, com o nome e o telefone.</p>
+      <p class="dica">Só quem está nesta lista consegue entrar. Antes de salvar, você confere e corrige cada nome e número.</p>
       <div class="pilha"><button class="btn" type="button" id="g-agenda" hidden>ESCOLHER DA AGENDA DO CELULAR</button>
-      <label class="btn claro" for="g-arquivo">ENVIAR ARQUIVO (EXCEL, CSV OU CONTATOS)</label><input type="file" id="g-arquivo" accept=".xlsx,.csv,.txt,.vcf" hidden>
-      <label for="g-texto" class="dica">Ou cole a lista, uma pessoa por linha:</label>
+      <label class="btn claro" for="g-arquivo">ENVIAR ARQUIVO (LISTA, CONTATOS OU CONVERSA DO GRUPO)</label><input type="file" id="g-arquivo" accept=".xlsx,.csv,.txt,.vcf" hidden>
+      <label for="g-texto" class="dica">Ou copie a lista do WhatsApp e cole aqui:</label>
       <textarea id="g-texto" placeholder="Lucas Almeida 27 99999-9999&#10;Ana Souza (27) 98888-7777"></textarea>
-      <button class="btn claro" type="button" id="g-conferir">CONFERIR LISTA</button></div></div>
+      <button class="btn claro" type="button" id="g-conferir">CONFERIR E CORRIGIR</button></div></div>
     <div><p id="g-total" style="margin-bottom:6px"></p><label for="g-busca" class="dica">Pesquisar convidado</label><input type="search" id="g-busca" autocomplete="off" style="margin:6px 0 10px">
       <label class="ciente" style="margin-bottom:10px"><input type="checkbox" id="g-falta">Mostrar só quem ainda não se inscreveu</label>
       <div id="l-convidados"></div></div>
@@ -84,5 +84,5 @@
 </div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="config.js?v=9"></script><script src="comum.js?v=9"></script><script src="lista.js?v=9"></script><script src="excel.js?v=9"></script><script src="painel.js?v=9"></script>
+<script src="config.js?v=10"></script><script src="comum.js?v=10"></script><script src="lista.js?v=10"></script><script src="excel.js?v=10"></script><script src="painel.js?v=10"></script>
 </body></html>

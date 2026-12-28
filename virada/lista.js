@@ -9,18 +9,29 @@ function arrumarTel(v) {
   if (d.length === 9 && d[0] === '9') { d = '27' + d; aj = true; }
   return telOk(d) && d.length === 11 ? { tel: d, aj } : null;
 }
-const arrumarNome = s => String(s || '').replace(/^\s*\d{1,3}\s*[.)\-–ºª]+\s*/, '').replace(/[;,|\t:_"~*]+/g, ' ').replace(/^[\s\-–•.()]+|[\s\-–•.(+)]+$/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+const capitalizar = n => n !== n.toLowerCase() && n !== n.toUpperCase() ? n : n.toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/ (D[aeo]s?|E) /g, x => x.toLowerCase());
+const arrumarNome = s => capitalizar(String(s || '').replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\u200d\ufe0f\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu, ' ').replace(/^\s*\d{1,3}\s*[.)\-–ºª]+\s*/, '').replace(/[;,|\t:_"~*]+/g, ' ').replace(/^[\s\-–•.()]+|[\s\-–•.(+)]+$/g, '').replace(/\s+/g, ' ').trim().slice(0, 80));
 const nomeServe = n => (n.match(/\p{L}/gu) || []).length >= 2;
 function juntar(pares) {
   const m = new Map(), ruins = [];
   for (const { nome, tels, bruto } of pares) {
     const n = arrumarNome(nome), t = tels.map(arrumarTel).find(Boolean);
-    if (!t || !nomeServe(n)) { ruins.push(bruto || n || tels.join(' ')); continue; }
+    if (!t || !nomeServe(n)) { ruins.push({ nome: nomeServe(n) ? n : '', telefone: t ? t.tel : tels[0] || '' }); continue; }
     m.set(t.tel, { nome: n, telefone: t.tel, ajustado: t.aj });
   }
   return { bons: [...m.values()], ruins };
 }
+/* Conversa exportada do grupo: quem está salvo na agenda sai só com o nome; quem não está, só com o número */
+function lerConversa(txt) {
+  const vistos = new Map();
+  for (const l of String(txt).split(/\r?\n/)) {
+    const m = l.replace(/[\u200e\u200f\u202a-\u202e]/g, '').match(/^\[?\d{1,2}\/\d{1,2}\/\d{2,4},? \d{1,2}:\d{2}(?::\d{2})?(?:\s?[AP]M)?\]?(?: -)? ([^:]{2,60}): /i); if (!m) continue;
+    const q = m[1].replace(/^~\s*/, '').trim(), t = arrumarTel(q), k = t && !/\p{L}/u.test(q) ? t.tel : q.toLowerCase(); if (!vistos.has(k)) vistos.set(k, t && !/\p{L}/u.test(q) ? { nome: '', tels: [q] } : { nome: q, tels: [] });
+  }
+  return vistos.size > 1 ? juntar([...vistos.values()]) : null;
+}
 function lerLista(txt) {
+  const conversa = lerConversa(txt); if (conversa) return conversa;
   const pares = []; let pendente = '';
   for (const l of String(txt).split(/\r?\n/)) {
     if (!l.trim()) continue;
