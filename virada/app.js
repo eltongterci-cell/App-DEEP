@@ -147,10 +147,10 @@ function prazo() {
   else t = `Código válido por ${Math.floor(f / 60e3)}:${String(Math.floor(f / 1e3) % 60).padStart(2, '0')}`;
   if (p.textContent !== t) p.textContent = t;
   p.setAttribute('aria-live', 'off');
-  $('#pix-copiar').textContent = venceu ? 'COPIAR NOVO CÓDIGO PIX' : 'COPIAR CÓDIGO PIX: R$ 7,00'; $('#pix-qr').textContent = venceu ? 'GERAR NOVO QR CODE' : 'GERAR QR CODE';
+  $('#pix-copiar').textContent = venceu ? 'COPIAR NOVO CÓDIGO PIX: R$ 7,00' : 'COPIAR CÓDIGO PIX: R$ 7,00'; $('#pix-qr').textContent = venceu ? 'GERAR NOVO QR CODE: R$ 7,00' : 'GERAR QR CODE PIX: R$ 7,00';
 }
 setInterval(() => { if (etapa === 'pagar' && !document.hidden) prazo(); }, 1000);
-const carregarQr = () => window.qrcode ? Promise.resolve() : new Promise(ok => { const s = document.createElement('script'); s.src = 'qrcode.js?v=4'; s.onload = ok; s.onerror = () => { s.remove(); ok(); }; document.head.append(s); });
+const carregarQr = () => window.qrcode ? Promise.resolve() : new Promise(ok => { const s = document.createElement('script'); s.src = 'qrcode.js?v=5'; s.onload = ok; s.onerror = () => { s.remove(); ok(); }; document.head.append(s); });
 function modo() { // com chave Pix cadastrada, o Pix no app vem primeiro e o InfinitePay vira a opção do cartão
   $('#pix').hidden = !pix; $('#p-link').classList.toggle('claro', !!pix);
   $('#p-link').textContent = pix ? 'PAGAR R$ 7,23 COM CARTÃO' : 'PAGAR R$ 7,23 PELO INFINITEPAY';
@@ -208,7 +208,7 @@ function comprovante() {
   $('#s-pago').innerHTML = i.pago ? '<strong>Pagamento confirmado.</strong> Está tudo certo com a sua inscrição.' : '<strong>Aguardando a confirmação do pagamento.</strong> Sua vaga já está garantida. A liderança confere e o aviso aparece aqui.';
   $('#s-dados').innerHTML = linhas({ Nome: i.nome, Telefone: telFmt(i.telefone), Carne: CARNES[i.carne], Refrigerante: i.refrigerante, Data: EVENTO.data });
   $('#s-levar').textContent = `500 g de ${CARNES[i.carne].toLowerCase()} e 1 refrigerante (${i.refrigerante}).`;
-  const t = `*${EVENTO.nome}*\nInscrição realizada!\n\n*Nome:* ${i.nome}\n*Telefone:* ${telFmt(i.telefone)}\n*Data:* ${EVENTO.data}\n\n*Vou levar:*\n- 500 g de ${CARNES[i.carne].toLowerCase()}\n- 1 refrigerante: ${i.refrigerante}\n- Contribuição obrigatória: R$ 7,00\n\nApós o culto na Fonte de Vida, seguimos em comboio até o local.`;
+  const t = `*${EVENTO.nome}*\nInscrição realizada!\n\n*Nome:* ${i.nome}\n*Telefone:* ${telFmt(i.telefone)}\n*Data:* ${EVENTO.data}\n\n*Vou levar:*\n- 500 g de ${CARNES[i.carne].toLowerCase()}\n- 1 refrigerante: ${i.refrigerante}\n- Contribuição obrigatória: R$ 7,00 no Pix ou R$ 7,23 no cartão\n\nApós o culto na Fonte de Vida, seguimos em comboio até o local.`;
   $('#s-zap').href = 'https://wa.me/?text=' + encodeURIComponent(t);
   const ios = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent), a = $('#s-cal');
   if (ios) a.href = 'evento.ics';

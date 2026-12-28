@@ -110,3 +110,9 @@ dialog::backdrop{background:#000b}
 textarea{width:100%;min-height:170px;padding:12px 14px;border:2px solid var(--linha);border-radius:12px;background:#0f0c0a;color:inherit;font:inherit;font-size:16px;line-height:1.5}
 textarea:focus{border-color:var(--laranja);outline:none}
 .sel{color:var(--laranja);font-weight:700}
+
+.precos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}
+.precos div{border:2px solid var(--linha);border-radius:14px;padding:12px 10px;text-align:center;background:#0f0c0a}
+.precos div:first-child{border-color:var(--laranja);background:#23150a}
+.precos dt{font-weight:700}.precos dd{margin:0;font-weight:900;font-style:italic;font-size:1.6rem;line-height:1.2;color:var(--laranja);white-space:nowrap}
+.precos span{display:block;font-size:.8rem;line-height:1.35;color:var(--suave)}
