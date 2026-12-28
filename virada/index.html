@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone.png">
 <link rel="preload" href="m900i.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=3">
+<link rel="stylesheet" href="estilo.css?v=4">
 </head>
 <body>
 <div class="pagina">
@@ -43,6 +43,7 @@
 
 <section id="sucesso" class="cartao" hidden tabindex="-1" aria-live="polite">
   <h2>Inscrição realizada com sucesso!</h2>
+  <p class="aviso" id="s-pago" style="margin:14px 0 6px"></p>
   <dl class="resumo" id="s-dados"></dl>
   <div style="margin:20px 0">
     <p><strong>O que levar:</strong> <span id="s-levar"></span></p>
@@ -76,7 +77,7 @@
   <ul class="levar">
     <li><b>500 g</b><span>de carne, na categoria que você escolher</span></li>
     <li><b>1 refri</b><span>refrigerante para a mesa</span></li>
-    <li><b>R$ 7,00</b><span>contribuição obrigatória por pessoa, para o aluguel do espaço e das mesas de jogos (com a taxa de R$ 0,23, o pagamento é de R$ 7,23)</span></li>
+    <li><b>R$ 7,00</b><span>contribuição obrigatória por pessoa, para o aluguel do espaço e das mesas de jogos (no cartão, R$ 7,23 por causa da taxa)</span></li>
   </ul>
   <p class="dica" style="margin-top:14px">31 de dezembro de 2026 a 1º de janeiro de 2027, durante toda a noite.</p>
 </section>
@@ -115,7 +116,7 @@
         <div class="opcoes">
         <div data-campo="ciente_carne"><label class="ciente"><input type="checkbox" name="ciente_carne">Vou levar 500 g da carne que escolhi.</label><span class="msg-erro" role="alert"></span></div>
         <div data-campo="ciente_refri"><label class="ciente"><input type="checkbox" name="ciente_refri">Vou levar 1 refrigerante.</label><span class="msg-erro" role="alert"></span></div>
-        <div data-campo="ciente_valor"><label class="ciente"><input type="checkbox" name="ciente_valor">A contribuição de R$ 7,00 por pessoa é obrigatória (mais R$ 0,23 de taxa).</label><span class="msg-erro" role="alert"></span></div>
+        <div data-campo="ciente_valor"><label class="ciente"><input type="checkbox" name="ciente_valor">A contribuição de R$ 7,00 por pessoa é obrigatória.</label><span class="msg-erro" role="alert"></span></div>
         </div></fieldset>
       <p class="aviso erro" id="form-erro" role="alert" hidden></p>
       <button class="btn">CONTINUAR PARA A CONTRIBUIÇÃO</button>
@@ -127,7 +128,7 @@
     <dl class="resumo" id="p-dados"></dl>
     <button class="btn discreto" type="button" id="p-voltar" style="margin:14px 0 24px">Corrigir meus dados</button>
     <h3>1. Faça sua contribuição</h3>
-    <p class="dica">R$ 7,00 + R$ 0,23 de taxa = <strong>R$ 7,23</strong></p>
+    <p class="dica"><strong>Pix: R$ 7,00</strong>, sem taxa. Cartão: R$ 7,23, com a taxa.</p>
     <div id="pix" class="pilha" style="margin-bottom:20px" hidden>
       <button class="btn" type="button" id="pix-copiar">COPIAR CÓDIGO PIX</button>
       <button class="btn claro" type="button" id="pix-qr">GERAR QR CODE</button>
@@ -167,5 +168,5 @@
 </main>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="config.js?v=3"></script><script src="comum.js?v=3"></script><script src="app.js?v=3"></script>
+<script src="config.js?v=4"></script><script src="comum.js?v=4"></script><script src="app.js?v=4"></script>
 </body></html>

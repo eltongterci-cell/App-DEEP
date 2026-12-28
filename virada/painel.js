@@ -37,13 +37,13 @@ function dados() {
   const ativas = D.inscricoes.filter(i => i.situacao === 'ativa'), canc = D.inscricoes.filter(i => i.situacao === 'cancelada').sort((a, b) => b.cancelada_em.localeCompare(a.cancelada_em));
   const c = contar(ativas, 'carne'), rf = contar(ativas, 'refrigerante');
   const refris = [...REFRIS.map(n => [n, rf[n] || 0]), ...Object.entries(rf).filter(([n]) => !REFRIS.includes(n)).sort((a, b) => b[1] - a[1])];
-  return { ativas, canc, espera: D.espera, cap: D.config.capacidade, vagas: Math.max(0, D.config.capacidade - ativas.length), refris,
+  return { ativas, canc, pagos: ativas.filter(i => i.pago_em).length, espera: D.espera, cap: D.config.capacidade, vagas: Math.max(0, D.config.capacidade - ativas.length), refris,
     carnes: [['bovina', c.bovina || 0, null], ['frango', c.frango || 0, D.config.limite_frango], ['linguica', c.linguica || 0, D.config.limite_linguica]] };
 }
 const li = (a, b) => `<li><span>${a}</span><b>${b}</b></li>`, vazio = t => `<p class="dica" style="padding:20px 0">${t}</p>`;
 function desenhar() {
   const d = dados(), g = D.config;
-  $('#numeros').innerHTML = `<div class="forte"><b>${d.ativas.length}</b><span>inscritos de ${d.cap}</span></div><div><b>${d.vagas}</b><span>${d.vagas === 1 ? 'vaga disponível' : 'vagas disponíveis'}</span></div><div><b>${d.espera.length}</b><span>na lista de espera</span></div><div><b>${d.canc.length}</b><span>canceladas</span></div>`;
+  $('#numeros').innerHTML = `<div class="forte"><b>${d.ativas.length}</b><span>inscritos de ${d.cap}</span></div><div><b>${d.vagas}</b><span>${d.vagas === 1 ? 'vaga disponível' : 'vagas disponíveis'}</span></div><div><b>${d.pagos}</b><span>${d.pagos === 1 ? 'pagamento confirmado' : 'pagamentos confirmados'}</span></div><div><b>${d.ativas.length - d.pagos}</b><span>falta confirmar o pagamento</span></div><div><b>${d.espera.length}</b><span>na lista de espera</span></div><div><b>${d.canc.length}</b><span>canceladas</span></div>`;
   $('#c-carnes').innerHTML = d.carnes.map(([k, n, l]) => li(CARNES[k] + ` <span class="dica">${(n / 2).toLocaleString('pt-BR')} kg</span>`, l == null ? n : `${n} de ${l}`)).join('');
   $('#c-refris').innerHTML = d.refris.map(([n, q]) => li(esc(n), q)).join('');
   const esg = d.carnes.filter(([, n, l]) => l != null && n >= l).map(([k]) => k), av = [];
@@ -69,11 +69,11 @@ function desenhar() {
 }
 const plano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function listar() {
-  const q = $('#busca').value.trim(), dig = q.replace(/\D/g, ''), l = dados().ativas.filter(i => !q || plano(i.nome).includes(plano(q)) || (dig.length > 1 && i.telefone.includes(dig)));
-  $('#l-inscritos').innerHTML = l.map(i => `<div class="pessoa"><div><div class="nome">${esc(i.nome)}</div><div class="dica">${telFmt(i.telefone)}<br>${CARNES[i.carne]} · ${esc(i.refrigerante)} · ${quando(i.criada_em)}</div></div>
-   <div class="acoes"><a class="mini" target="_blank" rel="noopener" href="https://wa.me/55${i.telefone}">WhatsApp</a><button class="mini" data-editar="${i.id}">Editar</button><button class="mini" data-cancelar="${i.id}">Cancelar</button></div></div>`).join('') || vazio(q ? 'Ninguém encontrado com essa busca.' : 'Ainda não há inscritos.');
+  const q = $('#busca').value.trim(), dig = q.replace(/\D/g, ''), falta = $('#i-falta').checked, l = dados().ativas.filter(i => (!falta || !i.pago_em) && (!q || plano(i.nome).includes(plano(q)) || (dig.length > 1 && i.telefone.includes(dig))));
+  $('#l-inscritos').innerHTML = l.map(i => `<div class="pessoa"><div><div class="nome">${esc(i.nome)}</div><div class="dica">${telFmt(i.telefone)}<br>${CARNES[i.carne]} · ${esc(i.refrigerante)} · ${quando(i.criada_em)}<br>${i.pago_em ? `<span class="sel">Pago</span> · confirmado por ${esc(i.pago_por)} em ${quando(i.pago_em)}` : 'Falta confirmar o pagamento'}</div></div>
+   <div class="acoes"><button class="mini ${i.pago_em ? '' : 'lj'}" data-pago="${i.id}">${i.pago_em ? 'Desmarcar pago' : 'Marcar como pago'}</button><a class="mini" target="_blank" rel="noopener" href="https://wa.me/55${i.telefone}">WhatsApp</a><button class="mini" data-editar="${i.id}">Editar</button><button class="mini" data-cancelar="${i.id}">Cancelar</button></div></div>`).join('') || vazio(q || falta ? 'Ninguém encontrado.' : 'Ainda não há inscritos.');
 }
-$('#busca').addEventListener('input', listar);
+$('#busca').addEventListener('input', listar); $('#i-falta').addEventListener('change', listar);
 
 /* ---------- navegação ---------- */
 function abrir(a) { aba = a; $$('[data-aba]').forEach(b => b.setAttribute('aria-selected', b.dataset.aba === a)); $$('[data-tela]').forEach(s => s.hidden = s.dataset.tela !== a); }
@@ -89,6 +89,10 @@ function confirmar(titulo, texto, botao, fn) {
   dlg.showModal();
 }
 $('#l-inscritos').addEventListener('click', e => {
+  const pg = D.inscricoes.find(x => x.id == e.target.dataset.pago);
+  if (pg) { const go = v => acao('virada_admin_pago', { p_id: pg.id, p_pago: v }, v ? 'Pagamento confirmado.' : 'Pagamento desmarcado.');
+    if (pg.pago_em) return confirmar('Desmarcar pagamento?', `<strong>${esc(pg.nome)}</strong> volta a aparecer como falta confirmar.`, 'DESMARCAR', () => go(false));
+    return ocupado(e.target, async () => { const r = await go(true); if (!r.ok) toast(r.msg); }); }
   const c = e.target.dataset.cancelar, ed = e.target.dataset.editar, i = D.inscricoes.find(x => x.id == (c || ed)); if (!i || !(c || ed)) return;
   if (c) return confirmar('Cancelar inscrição?', `A vaga de <strong>${esc(i.nome)}</strong> será liberada. O cancelamento fica registrado.`, 'CANCELAR INSCRIÇÃO', () => acao('virada_admin_cancelar', { p_id: i.id }, 'Inscrição cancelada e vaga liberada.'));
   const cust = !REFRIS.includes(i.refrigerante);

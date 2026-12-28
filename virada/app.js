@@ -147,14 +147,14 @@ function prazo() {
   else t = `Código válido por ${Math.floor(f / 60e3)}:${String(Math.floor(f / 1e3) % 60).padStart(2, '0')}`;
   if (p.textContent !== t) p.textContent = t;
   p.setAttribute('aria-live', 'off');
-  $('#pix-copiar').textContent = venceu ? 'COPIAR NOVO CÓDIGO PIX' : 'COPIAR CÓDIGO PIX'; $('#pix-qr').textContent = venceu ? 'GERAR NOVO QR CODE' : 'GERAR QR CODE';
+  $('#pix-copiar').textContent = venceu ? 'COPIAR NOVO CÓDIGO PIX' : 'COPIAR CÓDIGO PIX: R$ 7,00'; $('#pix-qr').textContent = venceu ? 'GERAR NOVO QR CODE' : 'GERAR QR CODE';
 }
 setInterval(() => { if (etapa === 'pagar' && !document.hidden) prazo(); }, 1000);
-const carregarQr = () => window.qrcode ? Promise.resolve() : new Promise(ok => { const s = document.createElement('script'); s.src = 'qrcode.js?v=3'; s.onload = ok; s.onerror = () => { s.remove(); ok(); }; document.head.append(s); });
+const carregarQr = () => window.qrcode ? Promise.resolve() : new Promise(ok => { const s = document.createElement('script'); s.src = 'qrcode.js?v=4'; s.onload = ok; s.onerror = () => { s.remove(); ok(); }; document.head.append(s); });
 function modo() { // com chave Pix cadastrada, o Pix no app vem primeiro e o InfinitePay vira a opção do cartão
   $('#pix').hidden = !pix; $('#p-link').classList.toggle('claro', !!pix);
-  $('#p-link').textContent = pix ? 'PAGAR COM CARTÃO PELO INFINITEPAY' : 'PAGAR R$ 7,23 PELO INFINITEPAY';
-  $('#p-info').textContent = pix ? 'O cartão abre em outra página. Depois, volte aqui para finalizar.' : 'Abre em outra página. Lá, escolha Pix para ver o QR Code ou copiar o código. Depois, volte aqui para finalizar.';
+  $('#p-link').textContent = pix ? 'PAGAR R$ 7,23 COM CARTÃO' : 'PAGAR R$ 7,23 PELO INFINITEPAY';
+  $('#p-info').textContent = pix ? 'O cartão abre na página do InfinitePay. Depois, volte aqui para finalizar.' : 'Abre em outra página. Lá, escolha Pix para ver o QR Code ou copiar o código. Depois, volte aqui para finalizar.';
 }
 function liberar() {
   $('#p-fim').disabled = !rasc.acessou;
@@ -171,7 +171,7 @@ $('#pix-copiar').onclick = async () => {
 $('#pix-qr').onclick = e => ocupado(e.currentTarget, async () => {
   await carregarQr();
   if (!window.qrcode) return toast('Não consegui gerar o QR Code. Copie o código Pix.');
-  const q = qrcode(0, 'M'); q.addData(codigo()); q.make(); const a = $('#pix-area'); a.innerHTML = q.createSvgTag({ cellSize: 6, margin: 6, scalable: true }); a.setAttribute('role', 'img'); a.setAttribute('aria-label', 'QR Code do Pix de R$ 7,23'); a.hidden = false; a.scrollIntoView({ block: 'center' }); acessou();
+  const q = qrcode(0, 'M'); q.addData(codigo()); q.make(); const a = $('#pix-area'); a.innerHTML = q.createSvgTag({ cellSize: 6, margin: 6, scalable: true }); a.setAttribute('role', 'img'); a.setAttribute('aria-label', 'QR Code do Pix de R$ 7,00'); a.hidden = false; a.scrollIntoView({ block: 'center' }); acessou();
 });
 $('#p-link').onclick = e => ocupado(e.currentTarget, async () => {
   $('#p-erro').hidden = true;
@@ -205,6 +205,7 @@ $('#p-erro').addEventListener('click', e => { if (!e.target.matches('[data-lista
 /* ---------- confirmação ---------- */
 function comprovante() {
   const i = insc;
+  $('#s-pago').innerHTML = i.pago ? '<strong>Pagamento confirmado.</strong> Está tudo certo com a sua inscrição.' : '<strong>Aguardando a confirmação do pagamento.</strong> Sua vaga já está garantida. A liderança confere e o aviso aparece aqui.';
   $('#s-dados').innerHTML = linhas({ Nome: i.nome, Telefone: telFmt(i.telefone), Carne: CARNES[i.carne], Refrigerante: i.refrigerante, Data: EVENTO.data });
   $('#s-levar').textContent = `500 g de ${CARNES[i.carne].toLowerCase()} e 1 refrigerante (${i.refrigerante}).`;
   const t = `*${EVENTO.nome}*\nInscrição realizada!\n\n*Nome:* ${i.nome}\n*Telefone:* ${telFmt(i.telefone)}\n*Data:* ${EVENTO.data}\n\n*Vou levar:*\n- 500 g de ${CARNES[i.carne].toLowerCase()}\n- 1 refrigerante: ${i.refrigerante}\n- Contribuição obrigatória: R$ 7,00\n\nApós o culto na Fonte de Vida, seguimos em comboio até o local.`;

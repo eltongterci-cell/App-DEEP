@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0b0908">
 <link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone.png">
-<link rel="stylesheet" href="estilo.css?v=3">
+<link rel="stylesheet" href="estilo.css?v=4">
 </head>
 <body>
 <div class="painel">
@@ -46,6 +46,7 @@
 
   <section data-tela="inscritos" hidden>
     <label for="busca" class="dica">Pesquisar por nome ou telefone</label><input type="search" id="busca" autocomplete="off" style="margin:6px 0 14px">
+    <label class="ciente" style="margin-bottom:10px"><input type="checkbox" id="i-falta">Mostrar só quem falta confirmar o pagamento</label>
     <div id="l-inscritos"></div>
   </section>
   <section data-tela="convidados" hidden class="grade">
@@ -66,13 +67,13 @@
   <section data-tela="ajustes" hidden class="grade">
     <form class="cartao" id="f-config">
       <h3 style="margin-bottom:16px">Inscrições</h3>
-      <div class="campo"><label for="infinitetag">Sua InfiniteTag (conta que recebe)</label><input type="text" id="infinitetag" name="infinitetag" autocapitalize="none" autocomplete="off" placeholder="$seu-nome"><span class="dica">Cada pessoa paga R$ 7,23 (R$ 7,00 + R$ 0,23 de taxa). Vazio: as inscrições ficam fechadas.</span></div>
+      <div class="campo"><label for="infinitetag">Sua InfiniteTag (conta que recebe)</label><input type="text" id="infinitetag" name="infinitetag" autocapitalize="none" autocomplete="off" placeholder="$seu-nome"><span class="dica">Usada no cartão: R$ 7,23 (R$ 7,00 + R$ 0,23 de taxa). Vazio: as inscrições ficam fechadas.</span></div>
       <div class="campo"><label for="limite_frango">Limite de frango (pessoas)</label><input type="number" id="limite_frango" name="limite_frango" min="0" max="60" inputmode="numeric" placeholder="Sem limite"></div>
       <div class="campo"><label for="limite_linguica">Limite de linguiça (pessoas)</label><input type="number" id="limite_linguica" name="limite_linguica" min="0" max="60" inputmode="numeric" placeholder="Sem limite"><span class="dica">Cada pessoa leva 500 g. Deixe vazio para não limitar. Carne bovina não tem limite.</span></div>
       <div class="campo"><label for="whatsapp_contato">WhatsApp da liderança para dúvidas</label><input type="tel" id="whatsapp_contato" name="whatsapp_contato" inputmode="numeric" placeholder="(27) 99999-9999"><span class="dica">Vazio: o botão de contato não aparece na página.</span></div>
       <p class="aviso erro" data-geral role="alert" hidden></p><button class="btn">SALVAR AJUSTES</button>
     </form>
-    <form class="cartao" id="f-pix"><h3 style="margin-bottom:8px">Pix dentro do app</h3><p class="dica">Coloque a chave Pix da sua conta InfinitePay. Com ela, os jovens veem o QR Code e o botão de copiar o código sem sair do app. Prefira uma chave aleatória, porque ela aparece para quem paga.</p>
+    <form class="cartao" id="f-pix"><h3 style="margin-bottom:8px">Pix dentro do app</h3><p class="dica">Coloque a chave Pix da sua conta InfinitePay. O Pix é cobrado sem taxa: R$ 7,00. Com a chave, os jovens veem o QR Code e o botão de copiar o código sem sair do app. Prefira uma chave aleatória, porque ela aparece para quem paga.</p>
       <div class="campo"><label for="chave_pix">Chave Pix</label><input type="text" id="chave_pix" name="chave_pix" autocapitalize="none" autocomplete="off"><span class="dica">Se for celular, escreva com +55 na frente.</span></div>
       <p class="aviso erro" data-geral role="alert" hidden></p><button class="btn claro">SALVAR CHAVE PIX</button></form>
     <div class="cartao"><h3>Quem acessa o painel</h3><div id="l-admins"></div></div>
@@ -82,5 +83,5 @@
 </div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="config.js?v=3"></script><script src="comum.js?v=3"></script><script src="lista.js?v=3"></script><script src="excel.js?v=3"></script><script src="painel.js?v=3"></script>
+<script src="config.js?v=4"></script><script src="comum.js?v=4"></script><script src="lista.js?v=4"></script><script src="excel.js?v=4"></script><script src="painel.js?v=4"></script>
 </body></html>

@@ -24,10 +24,11 @@ async function gerarExcel(d) {
   const cartao = (r, c1, c2, rot, v, forte) => { s.mergeCells(r, c1, r, c2); s.mergeCells(r + 1, c1, r + 1, c2); const a = s.getCell(r, c1), b = s.getCell(r + 1, c1), bg = fill(forte ? LAR : CLARO), al = { horizontal: 'center', vertical: 'middle' };
     a.value = v; a.font = { name: 'Calibri', size: 28, bold: true, color: { argb: forte ? PRETO : LAR } }; b.value = rot; b.font = { name: 'Calibri', size: 11, bold: true, color: { argb: TXT } }; a.fill = b.fill = bg; a.alignment = b.alignment = al; s.getRow(r).height = 40; s.getRow(r + 1).height = 22; };
   cartao(5, 1, 2, 'Inscritos ativos', d.ativas.length, true); cartao(5, 4, 5, 'Vagas disponíveis', d.vagas); s.getRow(7).height = 10;
-  cartao(8, 1, 2, 'Inscrições canceladas', d.canc.length); cartao(8, 4, 5, 'Pessoas na lista de espera', d.espera.length); s.getRow(10).height = 14;
-  cab(s, 11, ['Carne', 'Quantidade']); cab(s, 11, ['Refrigerante', 'Quantidade'], 4);
+  cartao(8, 1, 2, 'Inscrições canceladas', d.canc.length); cartao(8, 4, 5, 'Pessoas na lista de espera', d.espera.length); s.getRow(10).height = 10;
+  cartao(11, 1, 2, 'Pagamentos confirmados', d.pagos); cartao(11, 4, 5, 'Falta confirmar', d.ativas.length - d.pagos); s.getRow(13).height = 14;
+  cab(s, 14, ['Carne', 'Quantidade']); cab(s, 14, ['Refrigerante', 'Quantidade'], 4);
   const cel = (r, c, v, num, neg) => { const x = s.getCell(r, c); x.value = v; x.font = { name: 'Calibri', size: 11, bold: !!neg, color: { argb: TXT } }; x.alignment = num ? { horizontal: 'center', vertical: 'middle' } : { horizontal: 'left', vertical: 'middle', indent: 1 }; x.border = borda; if (neg) x.fill = fill(CLARO); s.getRow(r).height = 20; };
-  const bloco = (l, c) => { l.forEach(([n, q], k) => { cel(12 + k, c, n); cel(12 + k, c + 1, q, true); }); const f = 12 + l.length; cel(f, c, 'Total', false, true); cel(f, c + 1, { formula: `SUM(${s.getCell(12, c + 1).address}:${s.getCell(f - 1, c + 1).address})`, result: l.reduce((t, x) => t + x[1], 0) }, true, true); return f; };
+  const bloco = (l, c) => { l.forEach(([n, q], k) => { cel(15 + k, c, n); cel(15 + k, c + 1, q, true); }); const f = 15 + l.length; cel(f, c, 'Total', false, true); cel(f, c + 1, { formula: `SUM(${s.getCell(15, c + 1).address}:${s.getCell(f - 1, c + 1).address})`, result: l.reduce((t, x) => t + x[1], 0) }, true, true); return f; };
   bloco(d.carnes.map(([k, n]) => [CARNES[k], n]), 1); const ult = bloco(d.refris, 4) + 2;
   s.mergeCells(ult, 1, ult, 5); const nt = s.getCell(ult, 1); nt.value = `Cada inscrito leva 500 g da carne escolhida e 1 refrigerante. ${emitido}.`; nt.font = { name: 'Calibri', size: 9, italic: true, color: { argb: 'FF7A6C61' } }; nt.alignment = { horizontal: 'center', wrapText: true }; s.getRow(ult).height = 28;
 
@@ -39,8 +40,8 @@ async function gerarExcel(d) {
     cols.forEach(([t, min], j) => ws.getColumn(j + 1).width = Math.min(48, Math.max(min, t.length + 6, ...linhas.map(l => l[j] instanceof Date ? 18 : String(l[j]).length + 4))));
     ws.views = [{ state: 'frozen', ySplit: 4, showGridLines: false }]; ws.autoFilter = { from: { row: 4, column: 1 }, to: { row: Math.max(4, 3 + linhas.length + 1), column: n } }; ws.pageSetup.printTitlesRow = '1:4';
   }
-  tabela('Inscritos', `LISTA DE PARTICIPANTES: ${d.ativas.length} ${d.ativas.length === 1 ? 'ATIVO' : 'ATIVOS'}`, PRETO, [['Nº', 7], ['Nome completo', 28], ['Telefone', 19], ['Carne', 16], ['Refrigerante', 18], ['Data e hora da inscrição', 20], ['Situação', 14]],
-    [...d.ativas, ...d.canc].map((i, k) => [k + 1, i.nome, telFmt(i.telefone), CARNES[i.carne], i.refrigerante, hora(i.criada_em), i.situacao === 'ativa' ? 'Ativa' : 'Cancelada']), 'Nenhuma inscrição até o momento.', 'landscape');
+  tabela('Inscritos', `LISTA DE PARTICIPANTES: ${d.ativas.length} ${d.ativas.length === 1 ? 'ATIVO' : 'ATIVOS'}`, PRETO, [['Nº', 7], ['Nome completo', 28], ['Telefone', 19], ['Carne', 16], ['Refrigerante', 18], ['Data e hora da inscrição', 20], ['Situação', 14], ['Pagamento', 17]],
+    [...d.ativas, ...d.canc].map((i, k) => [k + 1, i.nome, telFmt(i.telefone), CARNES[i.carne], i.refrigerante, hora(i.criada_em), i.situacao === 'ativa' ? 'Ativa' : 'Cancelada', i.pago_em ? 'Confirmado' : 'Falta confirmar']), 'Nenhuma inscrição até o momento.', 'landscape');
   tabela('Lista de Espera', `LISTA DE ESPERA: ${d.espera.length} ${d.espera.length === 1 ? 'PESSOA' : 'PESSOAS'}`, LAR, [['Nº', 7], ['Nome', 32], ['Telefone', 19], ['Data e hora de entrada', 22]],
     d.espera.map((e, k) => [k + 1, e.nome, telFmt(e.telefone), hora(e.criada_em)]), 'Ninguém na lista de espera.', 'portrait');
   return wb.xlsx.writeBuffer();
