@@ -208,15 +208,17 @@ $('#g-arquivo').onchange = async e => { const f = e.target.files[0]; e.target.va
 if (navigator.contacts?.select) { $('#g-agenda').hidden = false; $('#g-agenda').onclick = async () => { try { const c = await navigator.contacts.select(['name', 'tel'], { multiple: true }); if (c.length) previa(lerContatos(c)); } catch { toast('Não foi possível abrir a agenda. Cole a lista ou envie um arquivo.'); } }; }
 
 /* ---------- excel ---------- */
-$('#excel').onclick = e => ocupado(e.currentTarget, async () => {
+const exportar = (botao, ext, tipo, gerar) => $(botao).onclick = e => ocupado(e.currentTarget, async () => {
   try {
-    await carregar(); if (!D) return; const b = await gerarExcel(dados());
-    const nome = `Virada DEEP 2027 - ${new Date().toLocaleDateString('pt-BR').replace(/\//g, '-')}.xlsx`;
-    arquivo = new File([b], nome, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    await carregar(); if (!D) return; const b = await gerar(dados());
+    const nome = `Virada DEEP 2027 - ${new Date().toLocaleDateString('pt-BR').replace(/\//g, '-')}.${ext}`;
+    arquivo = new File([b], nome, { type: tipo });
     const a = document.createElement('a'); a.href = URL.createObjectURL(arquivo); a.download = nome; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    $('#excel-enviar').hidden = !navigator.canShare?.({ files: [arquivo] }); toast('Excel gerado. Veja nos downloads do aparelho.');
-  } catch (er) { console.error(er); toast('Não foi possível gerar o Excel. Tente de novo.'); }
+    const c = $('#excel-enviar'), rot = ext === 'pdf' ? 'PDF' : 'Excel'; c.hidden = !navigator.canShare?.({ files: [arquivo] }); c.textContent = `Compartilhar o ${rot} (WhatsApp e outros)`; toast(`${rot} gerado. Veja nos downloads do aparelho.`);
+  } catch (er) { console.error(er); toast('Não foi possível gerar o arquivo. Tente de novo.'); }
 });
+exportar('#excel', 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', gerarExcel);
+exportar('#pdf', 'pdf', 'application/pdf', gerarPdf);
 $('#excel-enviar').onclick = () => navigator.share({ files: [arquivo] }).catch(() => { });
 
 /* ---------- início ---------- */
