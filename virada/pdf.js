@@ -36,7 +36,7 @@ async function gerarPdf(d) {
   }
   const alfa = [...d.ativas].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   tabela(`LISTA DE PARTICIPANTES: ${alfa.length} ${alfa.length === 1 ? 'INSCRITO' : 'INSCRITOS'}`, ['Nº', 'Nome completo', 'Telefone', 'Carne', 'Refrigerante', 'Inscrição', 'Pagamento'],
-    [...alfa, ...d.canc].map((i, n) => [n + 1, limpo(i.nome), telFmt(i.telefone), CARNES[i.carne].replace('Carne bovina', 'Bovina'), limpo(i.refrigerante), quando(i.criada_em).replace(/\/\d{4},? /, ' às '), i.situacao === 'cancelada' ? 'Cancelada' : i.pago_em ? 'Pago' : 'Falta confirmar']), 'Nenhuma inscrição até o momento.',
+    [...alfa, ...d.canc].map((i, n) => [n + 1, limpo(i.nome), telFmt(i.telefone), CARNES[i.carne].replace('Carne bovina', 'Bovina'), limpo(i.refrigerante), quando(i.criada_em).replace(/\/\d{4},? /, ' '), i.situacao === 'cancelada' ? 'Cancelada' : i.pago_em ? 'Pago' : 'Falta confirmar']), 'Nenhuma inscrição até o momento.',
     { 0: { cellWidth: 9, halign: 'center' }, 2: { cellWidth: 30 }, 3: { cellWidth: 18 }, 4: { cellWidth: 26 }, 5: { cellWidth: 25 }, 6: { cellWidth: 27 } });
   if (d.espera.length) tabela(`LISTA DE ESPERA: ${d.espera.length} ${d.espera.length === 1 ? 'PESSOA' : 'PESSOAS'}`, ['Nº', 'Nome', 'Telefone', 'Entrou na lista em'], d.espera.map((e, n) => [n + 1, limpo(e.nome), telFmt(e.telefone), quando(e.criada_em).replace(', ', ' ')]), '', { 0: { cellWidth: 10, halign: 'center' }, 2: { cellWidth: 38 }, 3: { cellWidth: 42 } });
   const n = doc.getNumberOfPages();
