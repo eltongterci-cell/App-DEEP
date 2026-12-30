@@ -38,7 +38,7 @@ function dados() {
   const c = contar(ativas, 'carne'), rf = contar(ativas, 'refrigerante');
   const refris = [...REFRIS.map(n => [n, rf[n] || 0]), ...Object.entries(rf).filter(([n]) => !REFRIS.includes(n)).sort((a, b) => b[1] - a[1])];
   return { ativas, canc, pagos: ativas.filter(i => i.pago_em).length, espera: D.espera, cap: D.config.capacidade, vagas: Math.max(0, D.config.capacidade - ativas.length), refris,
-    carnes: [['bovina', c.bovina || 0, null], ['frango', c.frango || 0, D.config.limite_frango], ['linguica', c.linguica || 0, D.config.limite_linguica]] };
+    carnes: [['bovina', c.bovina || 0, D.config.limite_bovina], ['frango', c.frango || 0, D.config.limite_frango], ['linguica', c.linguica || 0, D.config.limite_linguica]] };
 }
 const li = (a, b) => `<li><span>${a}</span><b>${b}</b></li>`, vazio = t => `<p class="dica" style="padding:20px 0">${t}</p>`;
 function desenhar() {
@@ -53,7 +53,9 @@ function desenhar() {
   if (D.parados.length) av.push([`${D.parados.length === 1 ? '1 pessoa começou' : D.parados.length + ' pessoas começaram'} e não ${D.parados.length === 1 ? 'finalizou' : 'finalizaram'} a inscrição. Veja no fim da aba Inscritos.`]);
   if (d.vagas === 0) av.push(['As 60 vagas foram preenchidas. Novas inscrições estão bloqueadas.']);
   if (d.vagas > 0 && d.espera.length) av.push([`${d.vagas === 1 ? 'Há 1 vaga liberada' : `Há ${d.vagas} vagas liberadas`} e ${d.espera.length === 1 ? '1 pessoa' : d.espera.length + ' pessoas'} na lista de espera. Chame pela aba Lista de espera.`]);
-  if (g.infinitetag && g.limite_frango == null && g.limite_linguica == null) av.push(['Frango e linguiça estão sem limite. Se quiser limitar, defina em Ajustes.']);
+  const abertas = d.carnes.reduce((t, [, n, l]) => l == null ? Infinity : t + Math.max(0, l - n), 0);
+  if (abertas < d.vagas) av.push([`Os limites de carne só deixam entrar mais ${abertas} ${abertas === 1 ? 'pessoa' : 'pessoas'}, mas há ${d.vagas} vagas. Para preencher todas, aumente algum limite em Ajustes.`]);
+  $$('[data-hoje]').forEach(x => { const c = d.carnes.find(y => y[0] === x.dataset.hoje); x.textContent = `Já escolheram: ${c[1]}.`; });
   $('#alertas').innerHTML = av.map(([t, e]) => `<p class="aviso ${e ? 'erro' : ''}" style="margin:0">${t}</p>`).join('');
   if (esgotadas) { const n = esg.filter(k => !esgotadas.includes(k)); if (n.length) { toast(`${n.map(k => CARNES[k]).join(' e ')}: limite atingido!`); navigator.vibrate?.(200); } }
   esgotadas = esg;
@@ -68,7 +70,7 @@ function desenhar() {
   $('#limpar').hidden = !d.canc.length;
   $('#l-admins').innerHTML = D.admins.filter(a => a.ativo).map(a => `<div class="pessoa"><div><div class="nome">${esc(a.nome)}${a.id === D.eu.id ? ' (você)' : ''}</div><div class="dica">Usuário: ${esc(a.usuario)}${a.tem_senha ? '' : ' · ainda não criou a senha'}</div></div><div class="acoes"><button class="mini" data-adm="link" data-id="${a.id}">Link para criar senha</button></div></div>`).join('');
   $('#l-registro').innerHTML = D.registro.map(r => li(`${esc(r.acao)}${r.detalhes.nome ? ': ' + esc(r.detalhes.nome) : ''}<br><span class="dica">${esc(r.quem)}</span>`, `<span class="dica">${quando(r.em)}</span>`)).join('') || li('Nenhuma ação ainda.', '');
-  const f = $('#f-config'); if (!f.dataset.sujo) { for (const k of ['limite_frango', 'limite_linguica']) f[k].value = g[k] ?? ''; f.infinitetag.value = g.infinitetag ? '$' + g.infinitetag : ''; f.whatsapp_contato.value = telFmt(g.whatsapp_contato); }
+  const f = $('#f-config'); if (!f.dataset.sujo) { for (const k of ['limite_bovina', 'limite_frango', 'limite_linguica']) f[k].value = g[k] ?? ''; f.infinitetag.value = g.infinitetag ? '$' + g.infinitetag : ''; f.whatsapp_contato.value = telFmt(g.whatsapp_contato); }
   if (!$('#f-pix').dataset.sujo) $('#chave_pix').value = g.chave_pix ?? '';
   convidados();
 }

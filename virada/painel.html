@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0b0908">
 <link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone.png">
-<link rel="stylesheet" href="painel.css?v=13">
+<link rel="stylesheet" href="painel.css?v=14">
 </head>
 <body>
 <div class="painel">
@@ -75,8 +75,9 @@
     <form class="cartao" id="f-config">
       <h3 style="margin-bottom:16px">Inscrições</h3>
       <div class="campo"><label for="infinitetag">Sua InfiniteTag (conta que recebe)</label><input type="text" id="infinitetag" name="infinitetag" autocapitalize="none" autocomplete="off" placeholder="$seu-nome"><span class="dica">Usada no cartão: R$ 7,23 (R$ 7,00 + R$ 0,23 de taxa). Vazio: as inscrições ficam fechadas.</span></div>
-      <div class="campo"><label for="limite_frango">Limite de frango (pessoas)</label><input type="number" id="limite_frango" name="limite_frango" min="0" max="60" inputmode="numeric" placeholder="Sem limite"></div>
-      <div class="campo"><label for="limite_linguica">Limite de linguiça (pessoas)</label><input type="number" id="limite_linguica" name="limite_linguica" min="0" max="60" inputmode="numeric" placeholder="Sem limite"><span class="dica">Cada pessoa leva 500 g. Deixe vazio para não limitar. Carne bovina não tem limite.</span></div>
+      <div class="campo"><label for="limite_bovina">Limite de carne bovina (pessoas)</label><input type="number" id="limite_bovina" name="limite_bovina" min="0" max="60" inputmode="numeric" placeholder="Sem limite"><span class="dica" data-hoje="bovina"></span></div>
+      <div class="campo"><label for="limite_frango">Limite de frango (pessoas)</label><input type="number" id="limite_frango" name="limite_frango" min="0" max="60" inputmode="numeric" placeholder="Sem limite"><span class="dica" data-hoje="frango"></span></div>
+      <div class="campo"><label for="limite_linguica">Limite de linguiça (pessoas)</label><input type="number" id="limite_linguica" name="limite_linguica" min="0" max="60" inputmode="numeric" placeholder="Sem limite"><span class="dica" data-hoje="linguica"></span><span class="dica">Cada pessoa leva 500 g. Deixe vazio para não limitar.</span></div>
       <div class="campo"><label for="whatsapp_contato">WhatsApp da liderança para dúvidas</label><input type="tel" id="whatsapp_contato" name="whatsapp_contato" inputmode="numeric" placeholder="(27) 99999-9999"><span class="dica">Vazio: o botão de contato não aparece na página.</span></div>
       <p class="aviso erro" data-geral role="alert" hidden></p><button class="btn">SALVAR AJUSTES</button>
     </form>
@@ -90,5 +91,5 @@
 </div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="config.js?v=13"></script><script src="comum.js?v=13"></script><script src="lista.js?v=13"></script><script src="excel.js?v=13"></script><script src="pdf.js?v=13"></script><script src="painel.js?v=13"></script>
+<script src="config.js?v=14"></script><script src="comum.js?v=14"></script><script src="lista.js?v=14"></script><script src="excel.js?v=14"></script><script src="pdf.js?v=14"></script><script src="painel.js?v=14"></script>
 </body></html>

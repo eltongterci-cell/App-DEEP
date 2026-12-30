@@ -97,6 +97,7 @@ const opcao = (v, nome, sel, nota = '', off) => `<button type="button" class="es
 function trocarHtml(el, h) { if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; } }
 function desenharCarnes() {
   if (rasc.carne && !st.carnes[rasc.carne].livre) { erro('#carne-erro', `${CARNES[rasc.carne]} esgotou. Escolha outra opção.`); rasc.carne = null; salvar(); }
+  if (!Object.values(st.carnes).some(c => c.livre)) { const m = 'No momento, todas as opções de carne esgotaram. Fale com a liderança: Eltinho e Day.', e = $('#carne-erro'); e.textContent = m; e.hidden = false; }
   trocarHtml($('#op-carne'), Object.entries(CARNES).map(([k, n]) => { const c = st.carnes[k]; return opcao(k, n, rasc.carne === k, !c.livre ? 'Esgotado' : c.restam != null && c.restam <= 5 ? (c.restam === 1 ? 'Resta 1' : `Restam ${c.restam}`) : '', !c.livre); }).join(''));
 }
 function desenharRefris() { trocarHtml($('#op-refri'), [...REFRIS, 'Outro'].map(r => opcao(r, r, rasc.refri === r)).join('')); $('#c-outro').hidden = rasc.refri !== 'Outro'; if (rasc.refri === 'Outro' && !$('#outro').value) $('#outro').value = rasc.outro || ''; }
